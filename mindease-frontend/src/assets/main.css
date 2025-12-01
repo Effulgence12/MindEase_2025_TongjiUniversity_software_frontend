@@ -1,6 +1,34 @@
-/* MindEase 全局样式 */
+/* ========================================
+   MindEase 全局样式 - 鼠尾草绿美学风格
+   ======================================== */
 
-/* 基础重置 */
+/* ========== CSS变量定义 ========== */
+:root {
+  /* 主色调 - 鼠尾草绿 */
+  --ease-bg: #f2f5f3;
+  --ease-accent: #7b9e89;
+  --ease-accent-dark: #5f7a6a;
+  --ease-accent-light: #9db8a7;
+
+  /* 辅助色 */
+  --ease-dark: #2c3e50;
+  --ease-sand: #e8e1d9;
+  --ease-warm: #c47c6b;
+
+  /* 中性色 */
+  --gray-50: #f8fafc;
+  --gray-100: #f1f5f9;
+  --gray-200: #e2e8f0;
+  --gray-300: #cbd5e1;
+  --gray-400: #94a3b8;
+  --gray-500: #64748b;
+  --gray-600: #475569;
+  --gray-700: #334155;
+  --gray-800: #1e293b;
+  --gray-900: #0f172a;
+}
+
+/* ========== 基础重置 ========== */
 * {
   margin: 0;
   padding: 0;
@@ -15,11 +43,12 @@ body {
 }
 
 body {
-  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-family: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: #f2f5f3;
-  color: #2c3e50;
+  background: var(--ease-bg);
+  color: var(--ease-dark);
 }
 
 #app {
@@ -27,15 +56,86 @@ body {
   height: 100%;
 }
 
+/* ========== 动画定义 ========== */
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes blob {
+  0% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  33% {
+    transform: translate(30px, -50px) scale(1.1);
+  }
+  66% {
+    transform: translate(-20px, 20px) scale(0.9);
+  }
+  100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+}
+
+@keyframes fadeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 20px rgba(123, 158, 137, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 30px rgba(123, 158, 137, 0.6);
+  }
+}
+
+/* 动画工具类 */
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.animate-slide-up {
+  animation: slideUp 0.5s ease-out;
+}
+
 /* 链接样式 */
 a {
   text-decoration: none;
-  color: #7b9e89;
+  color: var(--ease-accent);
   transition: color 0.3s;
 }
 
 a:hover {
-  color: #5f7a6a;
+  color: var(--ease-accent-dark);
 }
 
 /* 滚动条样式 */
@@ -58,14 +158,176 @@ a:hover {
   background: #a8a8a8;
 }
 
-/* Element Plus 组件样式覆盖 */
+/* ========== 背景装饰元素 ========== */
+/* 噪点纹理覆盖层 */
+.noise-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+}
+
+/* 浮动彩色圆球 (Orbs) - 营造梦幻氛围 */
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  z-index: 0;
+  opacity: 0.6;
+  animation: blob 15s infinite ease-in-out;
+}
+
+.orb-1 {
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(
+    circle,
+    rgba(216, 180, 254, 0.8) 0%,
+    rgba(216, 180, 254, 0.3) 100%
+  );
+  top: -10%;
+  left: -10%;
+}
+
+.orb-2 {
+  width: 350px;
+  height: 350px;
+  background: radial-gradient(
+    circle,
+    rgba(187, 247, 208, 0.8) 0%,
+    rgba(187, 247, 208, 0.3) 100%
+  );
+  top: 30%;
+  right: -10%;
+  animation-delay: 5s;
+}
+
+.orb-3 {
+  width: 350px;
+  height: 350px;
+  background: radial-gradient(
+    circle,
+    rgba(191, 219, 254, 0.8) 0%,
+    rgba(191, 219, 254, 0.3) 100%
+  );
+  bottom: -10%;
+  left: 20%;
+  animation-delay: 10s;
+}
+
+/* ========== 玻璃态效果 ========== */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.05);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 10px 40px 0 rgba(31, 38, 135, 0.08);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 20px 50px 0 rgba(31, 38, 135, 0.12);
+}
+
+/* ========== 按钮样式 ========== */
+.btn-accent {
+  padding: 0.75rem 2rem;
+  border-radius: 0.75rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  background: var(--ease-accent);
+  color: white;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(123, 158, 137, 0.2);
+}
+
+.btn-accent:hover {
+  background: var(--ease-accent-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(123, 158, 137, 0.3);
+}
+
+.btn-accent:active {
+  transform: translateY(0);
+}
+
+.btn-accent:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-primary {
+  padding: 0.75rem 2rem;
+  border-radius: 0.75rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  background: white;
+  color: var(--ease-dark);
+  border: 2px solid var(--gray-200);
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  border-color: var(--ease-accent);
+  color: var(--ease-accent);
+}
+
+/* ========== 工具类 ========== */
+.w-full {
+  width: 100%;
+}
+.mr-2 {
+  margin-right: 0.5rem;
+}
+
+.fixed {
+  position: fixed;
+}
+.inset-0 {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+.overflow-hidden {
+  overflow: hidden;
+}
+.pointer-events-none {
+  pointer-events: none;
+}
+.z-0 {
+  z-index: 0;
+}
+
+/* ========== Element Plus 组件样式覆盖 ========== */
 .el-button--primary {
-  background-color: #7b9e89;
-  border-color: #7b9e89;
+  background-color: var(--ease-accent);
+  border-color: var(--ease-accent);
 }
 
 .el-button--primary:hover,
 .el-button--primary:focus {
-  background-color: #5f7a6a;
-  border-color: #5f7a6a;
+  background-color: var(--ease-accent-dark);
+  border-color: var(--ease-accent-dark);
+}
+
+.el-menu-item.is-active {
+  background-color: var(--ease-bg) !important;
+  color: var(--ease-accent) !important;
 }

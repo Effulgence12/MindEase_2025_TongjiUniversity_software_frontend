@@ -1,36 +1,39 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
-import { useUserStore } from '@/stores/user'
+import { ref, onMounted } from "vue";
+import { useRouter } from "vue-router";
+import { useUserStore } from "@/stores/user";
 
-const router = useRouter()
-const userStore = useUserStore()
+const router = useRouter();
+const userStore = useUserStore();
 
 // 情绪滑块相关
-const moodValue = ref(4)
-const moodEmoji = ref('😌')
-const moodText = ref('平静 & 放松')
+const moodValue = ref(4);
+const moodEmoji = ref("😌");
+const moodText = ref("平静 & 放松");
 
 // 情绪映射
 const moodMap: Record<number, { emoji: string; text: string }> = {
-  1: { emoji: '😫', text: '糟糕透了' },
-  2: { emoji: '😔', text: '有些低落' },
-  3: { emoji: '😐', text: '还行吧' },
-  4: { emoji: '😌', text: '平静 & 放松' },
-  5: { emoji: '🤩', text: '超级棒！' }
-}
+  1: { emoji: "😫", text: "糟糕透了" },
+  2: { emoji: "😔", text: "有些低落" },
+  3: { emoji: "😐", text: "还行吧" },
+  4: { emoji: "😌", text: "平静 & 放松" },
+  5: { emoji: "🤩", text: "超级棒！" },
+};
 
 // 情绪滑块变化
 const handleMoodChange = (value: number) => {
-  moodEmoji.value = moodMap[value].emoji
-  moodText.value = moodMap[value].text
-}
+  const mood = moodMap[value];
+  if (mood) {
+    moodEmoji.value = mood.emoji;
+    moodText.value = mood.text;
+  }
+};
 
 // 模拟7天情绪数据
 const chartData = {
-  labels: ['10/21', '10/22', '10/23', '10/24', '10/25', '10/26', '10/27'],
-  scores: [6.5, 7.0, 6.8, 7.5, 7.8, 7.2, 8.0]
-}
+  labels: ["10/21", "10/22", "10/23", "10/24", "10/25", "10/26", "10/27"],
+  scores: [6.5, 7.0, 6.8, 7.5, 7.8, 7.2, 8.0],
+};
 </script>
 
 <template>
@@ -64,7 +67,11 @@ const chartData = {
             </div>
           </div>
 
-          <el-button type="primary" class="record-btn" @click="router.push('/mood-diary')">
+          <el-button
+            type="primary"
+            class="record-btn"
+            @click="router.push('/mood-diary')"
+          >
             <el-icon><EditPen /></el-icon>
             记录详情
           </el-button>
@@ -108,7 +115,10 @@ const chartData = {
       </div>
 
       <!-- 咨询师推荐入口 - 2列 -->
-      <div class="counselor-card glass-card" @click="router.push('/counselor-list')">
+      <div
+        class="counselor-card glass-card"
+        @click="router.push('/counselor-list')"
+      >
         <div class="counselor-content">
           <div class="counselor-info">
             <el-tag type="info" size="small">最佳匹配</el-tag>
@@ -291,8 +301,13 @@ const chartData = {
 }
 
 @keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
 }
 
 .mood-text {
@@ -347,7 +362,7 @@ const chartData = {
 }
 
 .ai-card::before {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="%23ffffff" opacity="0.02"/></svg>');

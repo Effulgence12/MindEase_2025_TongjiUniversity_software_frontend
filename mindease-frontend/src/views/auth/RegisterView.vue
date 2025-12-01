@@ -1,6 +1,15 @@
 <template>
   <div class="register-container">
-    <div class="register-card">
+    <!-- 背景装饰层 -->
+    <div class="noise-overlay"></div>
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+
+    <!-- 注册卡片 -->
+    <div class="register-card glass-card animate-fade-in">
       <div class="register-header">
         <h1>注册账号</h1>
         <p>加入 MindEase，开启心理健康之旅</p>
@@ -54,15 +63,16 @@
         </el-form-item>
 
         <el-form-item>
-          <el-button
-            type="primary"
-            size="large"
-            :loading="loading"
-            class="register-btn"
+          <button
+            type="button"
+            :disabled="loading"
+            class="btn-accent w-full"
             @click="handleRegister"
           >
-            注册
-          </el-button>
+            <i class="fas fa-user-plus mr-2" v-if="!loading"></i>
+            <span v-if="loading">注册中...</span>
+            <span v-else>注册</span>
+          </button>
         </el-form-item>
       </el-form>
 
@@ -75,93 +85,100 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive } from 'vue'
-import { useRouter } from 'vue-router'
-import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
-import { register } from '@/api/auth'
+import { ref, reactive } from "vue";
+import { useRouter } from "vue-router";
+import { ElMessage, type FormInstance, type FormRules } from "element-plus";
+import { register } from "@/api/auth";
 
-const router = useRouter()
+const router = useRouter();
 
-const registerFormRef = ref<FormInstance>()
-const loading = ref(false)
+const registerFormRef = ref<FormInstance>();
+const loading = ref(false);
 
 const registerForm = reactive({
-  username: '',
-  nickname: '',
-  password: '',
-  confirmPassword: ''
-})
+  username: "",
+  nickname: "",
+  password: "",
+  confirmPassword: "",
+});
 
 const validateConfirmPassword = (rule: any, value: any, callback: any) => {
   if (value !== registerForm.password) {
-    callback(new Error('两次输入的密码不一致'))
+    callback(new Error("两次输入的密码不一致"));
   } else {
-    callback()
+    callback();
   }
-}
+};
 
 const registerRules: FormRules = {
   username: [
-    { required: true, message: '请输入用户名', trigger: 'blur' },
-    { min: 3, max: 20, message: '用户名长度在 3 到 20 个字符', trigger: 'blur' }
+    { required: true, message: "请输入用户名", trigger: "blur" },
+    {
+      min: 3,
+      max: 20,
+      message: "用户名长度在 3 到 20 个字符",
+      trigger: "blur",
+    },
   ],
-  nickname: [
-    { required: true, message: '请输入昵称', trigger: 'blur' }
-  ],
+  nickname: [{ required: true, message: "请输入昵称", trigger: "blur" }],
   password: [
-    { required: true, message: '请输入密码', trigger: 'blur' },
-    { min: 6, message: '密码长度不能少于6位', trigger: 'blur' }
+    { required: true, message: "请输入密码", trigger: "blur" },
+    { min: 6, message: "密码长度不能少于6位", trigger: "blur" },
   ],
   confirmPassword: [
-    { required: true, message: '请确认密码', trigger: 'blur' },
-    { validator: validateConfirmPassword, trigger: 'blur' }
-  ]
-}
+    { required: true, message: "请确认密码", trigger: "blur" },
+    { validator: validateConfirmPassword, trigger: "blur" },
+  ],
+};
 
 const handleRegister = async () => {
-  if (!registerFormRef.value) return
+  if (!registerFormRef.value) return;
 
   await registerFormRef.value.validate(async (valid) => {
     if (valid) {
-      loading.value = true
+      loading.value = true;
       try {
         await register({
           username: registerForm.username,
           nickname: registerForm.nickname,
-          password: registerForm.password
-        })
+          password: registerForm.password,
+        });
 
-        ElMessage.success('注册成功，请登录')
-        router.push('/login')
+        ElMessage.success("注册成功，请登录");
+        router.push("/login");
       } catch (error) {
-        console.error('注册失败:', error)
+        console.error("注册失败:", error);
       } finally {
-        loading.value = false
+        loading.value = false;
       }
     }
-  })
-}
+  });
+};
 </script>
 
 <style scoped>
+/* 注册容器 - 使用CSS变量 */
 .register-container {
+  position: relative;
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #7b9e89 0%, #5f7a6a 100%);
+  background: var(--ease-bg);
   padding: 20px;
 }
 
+/* 注册卡片 - glass-card样式已在shared-styles中定义 */
 .register-card {
+  position: relative;
+  z-index: 10;
   width: 100%;
   max-width: 420px;
-  background: #fff;
-  border-radius: 24px;
   padding: 48px 40px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+  border-radius: 2rem;
 }
 
+/* 标题区域 */
 .register-header {
   text-align: center;
   margin-bottom: 40px;
@@ -170,43 +187,68 @@ const handleRegister = async () => {
 .register-header h1 {
   font-size: 32px;
   font-weight: bold;
-  color: #2c3e50;
+  color: var(--ease-dark);
   margin-bottom: 8px;
 }
 
 .register-header p {
   font-size: 14px;
-  color: #666;
+  color: var(--gray-500);
 }
 
+/* 表单区域 */
 .register-form {
   margin-bottom: 24px;
 }
 
-.register-btn {
-  width: 100%;
-  background: #7b9e89;
-  border-color: #7b9e89;
-}
-
-.register-btn:hover {
-  background: #5f7a6a;
-  border-color: #5f7a6a;
-}
-
+/* 页脚 */
 .register-footer {
   text-align: center;
   font-size: 14px;
-  color: #666;
+  color: var(--gray-500);
 }
 
 .register-footer a {
-  color: #7b9e89;
+  color: var(--ease-accent);
   text-decoration: none;
   margin-left: 8px;
+  transition: color 0.3s ease;
 }
 
 .register-footer a:hover {
-  color: #5f7a6a;
+  color: var(--ease-accent-dark);
+}
+
+/* 工具类 */
+.w-full {
+  width: 100%;
+}
+
+.mr-2 {
+  margin-right: 0.5rem;
+}
+
+/* 固定定位辅助类 */
+.fixed {
+  position: fixed;
+}
+
+.inset-0 {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+
+.overflow-hidden {
+  overflow: hidden;
+}
+
+.pointer-events-none {
+  pointer-events: none;
+}
+
+.z-0 {
+  z-index: 0;
 }
 </style>

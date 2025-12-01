@@ -1,77 +1,49 @@
 <template>
   <div class="main-layout">
-    <!-- 侧边栏 - 参考HTML原型设计 -->
-    <aside class="sidebar" :class="{ collapsed: isCollapsed }">
-      <!-- Logo区域 -->
-      <div class="logo">
-        <div class="logo-icon">M</div>
-        <span v-show="!isCollapsed" class="logo-text">MindEase</span>
-      </div>
+    <!-- 背景装饰层 -->
+    <div class="noise-overlay"></div>
+    <div class="fixed inset-0 overflow-hidden pointer-events-none">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
 
-      <!-- 导航菜单 -->
-      <el-menu
-        :default-active="activeMenu"
-        :collapse="isCollapsed"
-        router
-        class="sidebar-menu"
-        background-color="#ffffff"
-        text-color="#2c3e50"
-        active-text-color="#7b9e89"
-      >
-        <el-menu-item index="/home">
-          <el-icon><HomeFilled /></el-icon>
-          <template #title>首页</template>
-        </el-menu-item>
-
-        <el-menu-item index="/mood-diary">
-          <el-icon><EditPen /></el-icon>
-          <template #title>情绪日记</template>
-        </el-menu-item>
-
-        <el-menu-item index="/assessment">
-          <el-icon><DocumentChecked /></el-icon>
-          <template #title>心理测评</template>
-        </el-menu-item>
-
-        <el-menu-item index="/ai-chat">
-          <el-icon><ChatDotRound /></el-icon>
-          <template #title>AI咨询</template>
-        </el-menu-item>
-
-        <el-menu-item index="/counselor-list">
-          <el-icon><User /></el-icon>
-          <template #title>咨询师推荐</template>
-        </el-menu-item>
-
-        <el-menu-item index="/my-appointments">
-          <el-icon><Calendar /></el-icon>
-          <template #title>我的预约</template>
-        </el-menu-item>
-
-        <el-menu-item index="/emotion-report">
-          <el-icon><DataAnalysis /></el-icon>
-          <template #title>情绪报告</template>
-        </el-menu-item>
-      </el-menu>
-    </aside>
-
-    <!-- 主内容区 -->
-    <div class="main-content">
-      <!-- 顶部栏 -->
-      <header class="header">
-        <div class="header-left">
-          <el-icon class="collapse-btn" @click="toggleCollapse">
-            <Expand v-if="isCollapsed" />
-            <Fold v-else />
-          </el-icon>
-          <span class="page-title">{{ currentPageTitle }}</span>
+    <!-- 主布局容器 -->
+    <div class="layout-container">
+      <!-- 侧边栏 - 使用HTML原型风格 -->
+      <aside class="sidebar glass-panel">
+        <!-- Logo -->
+        <div class="logo-section">
+          <div class="logo-icon">
+            <i class="fas fa-brain"></i>
+          </div>
+          <span class="logo-text">MindEase</span>
         </div>
 
-        <div class="header-right">
+        <!-- 导航按钮 -->
+        <nav class="nav-section">
+          <button
+            v-for="item in menuItems"
+            :key="item.path"
+            :class="['nav-item', { active: activeMenu === item.path }]"
+            @click="router.push(item.path)"
+          >
+            <i :class="['fas', item.icon]"></i>
+            <span class="nav-text">{{ item.title }}</span>
+          </button>
+        </nav>
+
+        <!-- 用户信息 -->
+        <div class="user-section">
           <el-dropdown @command="handleCommand">
-            <div class="user-info">
-              <el-avatar :src="userStore.userInfo?.avatar" />
-              <span>{{ userStore.userInfo?.nickname }}</span>
+            <div class="user-card">
+              <el-avatar :src="userStore.userInfo?.avatar" :size="40" />
+              <div class="user-info">
+                <span class="user-name">{{
+                  userStore.userInfo?.nickname
+                }}</span>
+                <span class="user-role">会员用户</span>
+              </div>
             </div>
             <template #dropdown>
               <el-dropdown-menu>
@@ -83,11 +55,37 @@
             </template>
           </el-dropdown>
         </div>
-      </header>
+      </aside>
 
-      <!-- 页面内容 -->
-      <main class="page-content">
-        <router-view />
+      <!-- 主内容区 -->
+      <main class="main-content">
+        <!-- 顶部问候栏 -->
+        <div class="greeting-bar">
+          <div>
+            <h1 class="greeting-title">
+              Good Morning,
+              <span class="greeting-name">{{
+                userStore.userInfo?.nickname
+              }}</span>
+            </h1>
+            <p class="greeting-subtitle">接纳情绪，是疗愈的开始。</p>
+          </div>
+          <div class="header-actions">
+            <div class="status-badge glass-panel">
+              <div class="status-dot"></div>
+              系统运行中
+            </div>
+            <button class="notification-btn glass-panel">
+              <i class="fas fa-bell"></i>
+              <span class="notification-badge"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 页面内容 -->
+        <div class="page-content">
+          <router-view />
+        </div>
       </main>
     </div>
   </div>
@@ -103,15 +101,20 @@ const route = useRoute();
 const router = useRouter();
 const userStore = useUserStore();
 
-const isCollapsed = ref(false);
+// 菜单项配置
+const menuItems = [
+  { path: "/home", icon: "fa-home", title: "用户首页" },
+  { path: "/mood-diary", icon: "fa-book-open", title: "情绪日记" },
+  { path: "/ai-chat", icon: "fa-comments", title: "AI 智能咨询" },
+  { path: "/assessment", icon: "fa-clipboard-list", title: "心理健康测评" },
+  { path: "/counselor-list", icon: "fa-user-doctor", title: "咨询师推荐" },
+  { path: "/emotion-report", icon: "fa-chart-line", title: "情绪报告" },
+];
 
+// 当前激活的菜单
 const activeMenu = computed(() => route.path);
-const currentPageTitle = computed(() => (route.meta.title as string) || "");
 
-const toggleCollapse = () => {
-  isCollapsed.value = !isCollapsed.value;
-};
-
+// 用户操作处理
 const handleCommand = (command: string) => {
   if (command === "profile") {
     router.push("/profile");
@@ -124,119 +127,306 @@ const handleCommand = (command: string) => {
 </script>
 
 <style scoped>
+/* 主布局 */
 .main-layout {
-  display: flex;
+  position: relative;
   height: 100vh;
-  background: #f2f5f3;
-}
-
-.sidebar {
-  width: 256px;
-  background: #fff;
-  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.05);
-  transition: width 0.3s;
   overflow: hidden;
+  background: var(--ease-bg);
 }
 
-.sidebar.collapsed {
-  width: 64px;
-}
-
-.logo {
-  height: 64px;
+/* 布局容器 */
+.layout-container {
+  position: relative;
+  z-index: 10;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 0 20px;
-  border-bottom: 1px solid #f0f0f0;
+  height: 100%;
+  padding: 1.5rem;
+  gap: 1.5rem;
+  max-width: 1920px;
+  margin: 0 auto;
 }
 
-.logo-icon {
-  width: 36px;
-  height: 36px;
-  background: linear-gradient(135deg, #7b9e89 0%, #5f7a6a 100%);
-  border-radius: 8px;
+/* 侧边栏 - 模仿HTML原型的hover展开效果 */
+.sidebar {
   display: flex;
+  flex-direction: column;
+  width: 96px; /* 默认宽度 w-24 */
+  padding: 2rem 0;
+  border-radius: 2.5rem; /* rounded-[2.5rem] */
+  transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1); /* 弹性动画 */
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(31, 38, 135, 0.1);
   align-items: center;
-  justify-content: center;
-  color: #fff;
-  font-size: 20px;
-  font-weight: bold;
+  z-index: 50;
+}
+
+.sidebar:hover {
+  width: 256px; /* hover时展开 w-64 */
+}
+
+/* Logo区域 */
+.logo-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 2.5rem;
   flex-shrink: 0;
 }
 
+.logo-icon {
+  width: 48px;
+  height: 48px;
+  background: linear-gradient(to bottom right, var(--ease-accent), #10b981);
+  border-radius: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 1.25rem;
+  box-shadow: 0 10px 20px rgba(123, 158, 137, 0.3);
+  margin-bottom: 0.5rem;
+  transition: transform 0.3s;
+}
+
+.sidebar:hover .logo-icon {
+  transform: scale(1.1); /* hover时放大 */
+}
+
 .logo-text {
-  font-size: 20px;
+  font-size: 1.125rem;
+  font-family: serif;
   font-weight: bold;
-  color: #2c3e50;
+  color: var(--ease-dark);
+  opacity: 0;
+  white-space: nowrap;
+  transition: opacity 0.3s 75ms; /* 延迟75ms */
 }
 
-.sidebar-menu {
-  border: none;
+.sidebar:hover .logo-text {
+  opacity: 1;
 }
 
-.main-content {
-  flex: 1;
+/* 导航区域 */
+.nav-section {
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  gap: 1rem;
+  width: 100%;
+  padding: 0 0.75rem;
+  flex: 1;
 }
 
-.header {
-  height: 64px;
-  background: #fff;
+/* 导航按钮 */
+.nav-item {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 24px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-}
-
-.header-left {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.collapse-btn {
-  font-size: 20px;
+  gap: 1rem;
+  padding: 0.875rem;
+  border-radius: 1rem;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--gray-500);
   cursor: pointer;
-  transition: color 0.3s;
-}
-
-.collapse-btn:hover {
-  color: #7b9e89;
-}
-
-.page-title {
-  font-size: 18px;
+  transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
   font-weight: 500;
-  color: #2c3e50;
 }
 
-.header-right {
+.nav-item i {
+  font-size: 1.25rem;
+  min-width: 1.5rem;
+  text-align: center;
+}
+
+.nav-text {
+  opacity: 0;
+  white-space: nowrap;
+  transition: opacity 0.3s 75ms;
+}
+
+.sidebar:hover .nav-text {
+  opacity: 1;
+}
+
+.nav-item:hover:not(.active) {
+  background: white;
+  color: var(--ease-accent);
+  box-shadow: 0 4px 12px rgba(123, 158, 137, 0.15);
+}
+
+.nav-item.active {
+  background: rgba(123, 158, 137, 0.1);
+  color: var(--ease-accent);
+  border-color: rgba(123, 158, 137, 0.3);
+  font-weight: 600;
+}
+
+/* 用户区域 */
+.user-section {
+  width: 100%;
+  padding: 0 1rem;
+  margin-top: auto;
+}
+
+.user-card {
   display: flex;
   align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem;
+  border-radius: 0.75rem;
+  cursor: pointer;
+  transition: background 0.3s;
+  justify-content: center;
+}
+
+.sidebar:hover .user-card {
+  justify-content: flex-start;
+}
+
+.user-card:hover {
+  background: rgba(255, 255, 255, 0.4);
 }
 
 .user-info {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  padding: 8px 12px;
-  border-radius: 8px;
-  transition: background 0.3s;
+  flex-direction: column;
+  opacity: 0;
+  overflow: hidden;
+  transition: opacity 0.3s 75ms;
 }
 
-.user-info:hover {
-  background: #f2f5f3;
+.sidebar:hover .user-info {
+  opacity: 1;
 }
 
-.page-content {
+.user-name {
+  font-size: 0.875rem;
+  font-weight: bold;
+  color: var(--ease-dark);
+  white-space: nowrap;
+}
+
+.user-role {
+  font-size: 0.75rem;
+  color: var(--gray-500);
+  white-space: nowrap;
+}
+
+/* 主内容区 */
+.main-content {
   flex: 1;
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 问候栏 */
+.greeting-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0.5rem;
+  margin-bottom: 1rem;
+  pointer-events: none;
+}
+
+.greeting-bar > * {
+  pointer-events: auto;
+}
+
+.greeting-title {
+  font-family: serif;
+  font-size: 2.25rem;
+  color: var(--ease-dark);
+}
+
+.greeting-name {
+  font-style: italic;
+  color: var(--ease-accent-dark);
+}
+
+.greeting-subtitle {
+  color: var(--gray-500);
+  margin-top: 0.25rem;
+  font-weight: 300;
+}
+
+.header-actions {
+  display: flex;
+  gap: 1rem;
+}
+
+.status-badge {
+  padding: 0.5rem 1rem;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--gray-600);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.status-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  background: #4ade80;
+  border-radius: 50%;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.notification-btn {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gray-500);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background 0.3s;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  position: relative;
+}
+
+.notification-btn:hover {
+  background: white;
+}
+
+.notification-badge {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  background: #f87171;
+  border-radius: 50%;
+}
+
+/* 页面内容 */
+.page-content {
+  padding-top: 6rem; /* 为问候栏留出空间 */
+  height: 100%;
   overflow-y: auto;
-  padding: 24px;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
 }
 </style>
