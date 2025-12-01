@@ -73,3 +73,5 @@ Thumbs.db
 # Lock files (keep package-lock.json for dependency consistency)
 # yarn.lock
 # pnpm-lock.yaml
+/.windsurf
+.windsurfrules
