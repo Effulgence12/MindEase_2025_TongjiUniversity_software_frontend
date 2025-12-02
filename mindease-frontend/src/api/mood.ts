@@ -18,19 +18,45 @@ export type MoodType =
   | "Tired"
   | "Excited";
 
-// 情绪日记项
+// 情绪选项接口
+export interface MoodOption {
+  value: MoodType;
+  label: string;
+  emoji: string;
+}
+
+// ⭐ 情绪选项配置（全局统一定义）
+export const MOOD_OPTIONS: MoodOption[] = [
+  { value: "Happy", label: "开心", emoji: "😊" },
+  { value: "Sad", label: "难过", emoji: "😢" },
+  { value: "Anxious", label: "焦虑", emoji: "😰" },
+  { value: "Calm", label: "平静", emoji: "😌" },
+  { value: "Angry", label: "愤怒", emoji: "😠" },
+  { value: "Tired", label: "疲惫", emoji: "😴" },
+  { value: "Excited", label: "兴奋", emoji: "🎉" },
+];
+
+// ⭐ 情绪类型映射表（快速查找）
+export const MOOD_TYPE_MAP: Record<MoodType, MoodOption> = MOOD_OPTIONS.reduce(
+  (map, option) => {
+    map[option.value] = option;
+    return map;
+  },
+  {} as Record<MoodType, MoodOption>
+);
+
+// 情绪日记项（严格对齐API文档）
 export interface MoodLogItem {
   id: number;
-  logDate: string;
+  userId?: number; // API有，但列表接口可能不返回
   moodType: MoodType;
   moodScore: number;
   content: string;
-  emoji?: string;
   tags?: string[];
   aiAnalysis?: string;
-  images?: string[];
-  weather?: string;
-  location?: string;
+  logDate: string;
+  createTime?: string; // API有，详情接口返回
+  emoji?: string; // 列表接口返回，用于快速显示
 }
 
 // 情绪日记列表响应
@@ -90,7 +116,7 @@ export function createMoodLog(data: CreateMoodLogParams) {
   if (USE_MOCK) {
     return new Promise((resolve) => {
       setTimeout(() => {
-        resolve({ data: mockMoodData.createMoodLog });
+        resolve({ data: mockMoodData.createMoodLog(data) });
       }, 500);
     });
   }
@@ -108,7 +134,7 @@ export function getMoodLogs(limit = 10, offset = 0) {
   if (USE_MOCK) {
     return new Promise((resolve) => {
       setTimeout(() => {
-        resolve({ data: mockMoodData.getMoodLogs });
+        resolve({ data: mockMoodData.getMoodLogs(limit, offset) });
       }, 300);
     });
   }
@@ -128,7 +154,7 @@ export function getMoodLogDetail(id: number) {
   if (USE_MOCK) {
     return new Promise((resolve) => {
       setTimeout(() => {
-        resolve({ data: mockMoodData.getMoodLogDetail });
+        resolve({ data: mockMoodData.getMoodLogDetail(id) });
       }, 300);
     });
   }
@@ -146,7 +172,7 @@ export function updateMoodLog(id: number, data: CreateMoodLogParams) {
   if (USE_MOCK) {
     return new Promise((resolve) => {
       setTimeout(() => {
-        resolve({ data: mockMoodData.updateMoodLog });
+        resolve({ data: mockMoodData.updateMoodLog(id, data) });
       }, 400);
     });
   }
@@ -164,7 +190,7 @@ export function deleteMoodLog(id: number) {
   if (USE_MOCK) {
     return new Promise((resolve) => {
       setTimeout(() => {
-        resolve({ data: mockMoodData.deleteMoodLog });
+        resolve({ data: mockMoodData.deleteMoodLog(id) });
       }, 300);
     });
   }
