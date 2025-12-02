@@ -2,6 +2,9 @@
 import { ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { useUserStore } from "@/stores/user";
+import { getMoodTrend } from "@/api/mood";
+import type { MoodTrendItem } from "@/api/mood";
+import MoodTrendChart from "@/components/charts/MoodTrendChart.vue";
 
 const router = useRouter();
 const userStore = useUserStore();
@@ -29,11 +32,34 @@ const handleMoodChange = (value: number) => {
   }
 };
 
-// 模拟7天情绪数据
-const chartData = {
-  labels: ["10/21", "10/22", "10/23", "10/24", "10/25", "10/26", "10/27"],
-  scores: [6.5, 7.0, 6.8, 7.5, 7.8, 7.2, 8.0],
+// 7天情绪趋势数据
+const trendData = ref<MoodTrendItem[]>([]);
+const avgScore = ref(0);
+const positiveRate = ref(0);
+const continuousDays = ref(0);
+const trendLoading = ref(false);
+
+// 加载情绪趋势数据
+const loadMoodTrend = async () => {
+  trendLoading.value = true;
+  try {
+    const res = (await getMoodTrend(7)) as any;
+    const data = res.data.data;
+
+    trendData.value = data.trend;
+    avgScore.value = data.average;
+    positiveRate.value = Math.round(data.positiveRate * 100);
+    continuousDays.value = data.continuousDays;
+  } catch (error) {
+    console.error("加载情绪趋势失败:", error);
+  } finally {
+    trendLoading.value = false;
+  }
 };
+
+onMounted(() => {
+  loadMoodTrend();
+});
 </script>
 
 <template>
@@ -73,7 +99,7 @@ const chartData = {
             @click="router.push('/mood-diary')"
           >
             <el-icon><EditPen /></el-icon>
-            记录详情
+            写日记
           </el-button>
         </div>
       </div>
@@ -155,21 +181,31 @@ const chartData = {
           </div>
         </div>
 
-        <div class="chart-placeholder">
-          <p>图表区域（需集成ECharts）</p>
+        <div v-if="trendLoading" class="chart-loading">
+          <el-icon class="is-loading"><Loading /></el-icon>
+          <p>加载中...</p>
+        </div>
+        <div v-else-if="trendData.length > 0" class="chart-container">
+          <MoodTrendChart :data="trendData" height="280px" />
+        </div>
+        <div v-else class="chart-empty">
+          <p>暂无数据</p>
+          <el-button size="small" @click="router.push('/mood-diary/new')">
+            开始记录
+          </el-button>
         </div>
 
         <div class="chart-stats">
           <div class="stat-item">
-            <div class="stat-value">7.2</div>
+            <div class="stat-value">{{ avgScore.toFixed(1) }}</div>
             <div class="stat-label">平均情绪值</div>
           </div>
           <div class="stat-item">
-            <div class="stat-value">85%</div>
+            <div class="stat-value">{{ positiveRate }}%</div>
             <div class="stat-label">积极占比</div>
           </div>
           <div class="stat-item">
-            <div class="stat-value">7/7</div>
+            <div class="stat-value">{{ continuousDays }}/7</div>
             <div class="stat-label">连续记录</div>
           </div>
         </div>
@@ -624,15 +660,29 @@ const chartData = {
   border-radius: 50%;
 }
 
-.chart-placeholder {
-  height: 200px;
-  background: rgba(123, 158, 137, 0.05);
-  border-radius: 16px;
+.chart-container {
+  margin-bottom: 24px;
+}
+
+.chart-loading,
+.chart-empty {
+  height: 280px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 12px;
   color: #9ca3af;
   margin-bottom: 24px;
+}
+
+.chart-loading .el-icon {
+  font-size: 32px;
+  color: var(--ease-accent);
+}
+
+.chart-empty p {
+  margin: 0 0 8px 0;
 }
 
 .chart-stats {
