@@ -1,4 +1,5 @@
 # MindEase 前端仓库
+
 同济大学软件工程课程设计 - 智能心理健康支持平台
 
 ## 📁 仓库结构
@@ -46,11 +47,12 @@ front/                                  # 前端根目录
 ```
 
 ## 🛠️ 技术栈
+
 - **框架**: Vue 3 + TypeScript
-- **UI组件库**: Element Plus
+- **UI 组件库**: Element Plus
 - **状态管理**: Pinia
 - **路由**: Vue Router
-- **HTTP请求**: Axios
+- **HTTP 请求**: Axios
 - **图表**: ECharts
 - **构建工具**: Vite
 - **原型设计**: Tailwind CSS
@@ -58,78 +60,99 @@ front/                                  # 前端根目录
 ## 🚀 快速开始
 
 ### 前置要求
+
 - Node.js 20.19.0+ 或 22.12.0+
 - npm 或 pnpm
 
 ### 安装依赖
+
 ```bash
 cd mindease-frontend
 npm install
 ```
 
 ### 启动开发服务器
+
 ```bash
 npm run dev
 ```
 
 ### 访问地址
-- **Vue3开发项目**: http://localhost:5173 (具体端口号详见启动后终端)
+
+- **Vue3 开发项目**: http://localhost:5173 (具体端口号详见启动后终端)
 
 ### 默认路由
+
 - `/login` - 登录页
 - `/register` - 注册页
 - `/home` - 首页（需登录）
 - `/mood-diary` - 情绪日记（需登录）
-- `/ai-chat` - AI咨询（需登录）
+- `/ai-chat` - AI 咨询（需登录）
 - `/counselor-list` - 咨询师列表（需登录）
 
 ## ⚙️ 环境配置
 
 ### 开发环境配置(有后端之后)
+
 编辑 `mindease-frontend/.env.development`：
+
 ```env
 VITE_API_BASE_URL=http://localhost:8080/api
 ```
 
 ### 生产环境配置(待定)
+
 编辑 `mindease-frontend/.env.production`：
+
 ```env
 VITE_API_BASE_URL=https://api.mindease.com/api
 ```
 
-## API接口清单
+## API 接口清单
 
-初步的api规范见根目录下的`api_word.md`
-后续等待后端提供的接口文档或swagger、Apifox文档
+初步的 api 规范见根目录下的`api_word.md`
+后续等待后端提供的接口文档或 swagger、Apifox 文档
 
 ## 待开发的计划(初步规划)
 
 ### 优先级 P0（第一周）
+
 - [x] 登录/注册页面
 - [x] 主布局框架
-- [ ] 情绪日记编辑页
-- [ ] 首页Dashboard（情绪趋势图）
+- [x] 情绪日记编辑页
+- [x] 首页 Dashboard（情绪趋势图）
 
 ### 优先级 P1（第二周）
+
 - [ ] 心理测评页面
-- [ ] AI咨询聊天界面
+- [ ] AI 咨询聊天界面
 - [ ] 咨询师列表页
 
 ### 优先级 P2（第三周）
+
 - [ ] 咨询师预约页面
 - [ ] 我的预约管理
 - [ ] 情绪报告页面
 
 ### 优先级 P3（第四周）
+
 - [ ] 个人中心
 - [ ] 通知中心
-- [ ] UI优化和测试
+- [ ] UI 优化和测试
 
 ## 日志
 
 ### 11.28
+
 1. 前端仓库初始化
 2. 登录/注册页面
-3. HTML原型设计整理
+3. HTML 原型设计整理
+
+### 12.02
+
+1. 情绪日记模块 基本完成
+2. 添加了一些公共组件详见 src/components/
+3. 完善了公共样式详见 src/assets/main.css
+4. 由于暂时没有后端，动态 Mock 系统替代静态数据测试
 
 **MindEase Frontend Repository** | 同济大学软件工程课程设计 2025
