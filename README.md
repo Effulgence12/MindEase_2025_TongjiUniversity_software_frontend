@@ -2,7 +2,7 @@
 
 同济大学软件工程课程设计 - 智能心理健康支持平台
 
-## 📁 仓库结构
+## 1. 仓库结构
 
 ```
 front/                                  # 前端根目录
@@ -46,7 +46,7 @@ front/                                  # 前端根目录
 └── README.md                           # 本文件
 ```
 
-## 🛠️ 技术栈
+## 2. 技术栈
 
 - **框架**: Vue 3 + TypeScript
 - **UI 组件库**: Element Plus
@@ -57,7 +57,7 @@ front/                                  # 前端根目录
 - **构建工具**: Vite
 - **原型设计**: Tailwind CSS
 
-## 🚀 快速开始
+## 3. 快速开始
 
 ### 前置要求
 
@@ -90,14 +90,32 @@ npm run dev
 - `/ai-chat` - AI 咨询（需登录）
 - `/counselor-list` - 咨询师列表（需登录）
 
-## ⚙️ 环境配置
+## 4. 环境配置
 
 ### 开发环境配置(有后端之后)
 
 编辑 `mindease-frontend/.env.development`：
 
+1. 与后端联调：
+   mock 开关设置为 false
+
 ```env
 VITE_API_BASE_URL=http://localhost:8080/api
+# Mock开关（true=使用假数据，false=调用真实API）
+# 后端未完成时设置为 true，后端完成后改成 false
+VITE_USE_MOCK=false
+```
+
+注意：当前状态由于前后端进度差异，联调时部分功能可能有各种报错
+
+2. 本地测试(仅测试前端显示)：
+   mock 开关设置为 true
+
+```env
+VITE_API_BASE_URL=http://localhost:8080/api
+# Mock开关（true=使用假数据，false=调用真实API）
+# 后端未完成时设置为 true，后端完成后改成 false
+VITE_USE_MOCK=true
 ```
 
 ### 生产环境配置(待定)
@@ -108,12 +126,12 @@ VITE_API_BASE_URL=http://localhost:8080/api
 VITE_API_BASE_URL=https://api.mindease.com/api
 ```
 
-## API 接口清单
+## 5. API 接口清单
 
 初步的 api 规范见根目录下的`api_word.md`
 后续等待后端提供的接口文档或 swagger、Apifox 文档
 
-## 待开发的计划(初步规划)
+## 6. 待开发的计划(初步规划)
 
 ### 优先级 P0（第一周）
 
@@ -136,11 +154,11 @@ VITE_API_BASE_URL=https://api.mindease.com/api
 
 ### 优先级 P3（第四周）
 
-- [ ] 个人中心
+- [x] 个人中心
 - [ ] 通知中心
 - [ ] UI 优化和测试
 
-## 日志
+## 7. 日志
 
 ### 11.28
 
@@ -154,5 +172,10 @@ VITE_API_BASE_URL=https://api.mindease.com/api
 2. 添加了一些公共组件详见 src/components/
 3. 完善了公共样式详见 src/assets/main.css
 4. 由于暂时没有后端，动态 Mock 系统替代静态数据测试
+
+### 12.03
+
+1. 基本完成个人中心(个人中心目前缺少：图片上传接口)
+2. 前后端初步联调
 
 **MindEase Frontend Repository** | 同济大学软件工程课程设计 2025

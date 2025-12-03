@@ -59,20 +59,20 @@
         <div class="stat-item">
           <div class="stat-label">心情均分</div>
           <div class="stat-value stat-accent">
-            {{ dashboardData.moodSummary.avgScore }}
+            {{ dashboardData.moodSummary?.avgScore || 0 }}
           </div>
         </div>
         <div class="stat-item">
           <div class="stat-label">连续记录</div>
           <div class="stat-value stat-warm">
-            {{ dashboardData.moodSummary.continuousDays }}
+            {{ dashboardData.moodSummary?.continuousDays || 0 }}
             <span class="stat-unit">天</span>
           </div>
         </div>
         <div class="stat-item">
           <div class="stat-label">未读通知</div>
           <div class="stat-value stat-info">
-            {{ dashboardData.unreadNotifications }}
+            {{ dashboardData.unreadNotifications || 0 }}
           </div>
         </div>
       </div>
@@ -198,13 +198,33 @@
             show-word-limit
           />
         </el-form-item>
-        <el-form-item label="头像链接" prop="avatar">
-          <el-input
-            v-model="editForm.avatar"
-            placeholder="https://..."
-            type="textarea"
-            :rows="2"
-          />
+        <el-form-item label="头像">
+          <!-- 头像预览和上传区域 -->
+          <div class="avatar-upload-section">
+            <div class="avatar-preview">
+              <img
+                :src="editForm.avatar || defaultAvatar"
+                :alt="editForm.nickname"
+                class="preview-img"
+              />
+            </div>
+            <div class="upload-actions">
+              <el-upload
+                class="avatar-uploader"
+                action="#"
+                :auto-upload="false"
+                :show-file-list="false"
+                accept="image/jpeg,image/png,image/jpg"
+                :on-change="handleAvatarChange"
+              >
+                <el-button type="primary">
+                  <i class="fas fa-upload"></i>
+                  选择图片
+                </el-button>
+              </el-upload>
+              <p class="upload-tip">支持 JPG、PNG 格式，建议尺寸 256x256</p>
+            </div>
+          </div>
         </el-form-item>
       </el-form>
 
@@ -347,6 +367,69 @@ const handleMarkAllRead = async () => {
   } finally {
     markAllLoading.value = false;
   }
+};
+
+/**
+ * ========== 头像上传功能 ==========
+ *
+ * 【待后端实现】需要后端提供图片上传接口
+ *
+ * 业界标准流程：
+ * 1. 用户选择图片文件（本地）
+ * 2. 前端读取文件并预览
+ * 3. 点击"保存修改"时，将图片上传到阿里云OSS
+ * 4. 后端返回图片的URL（存储在阿里云的永久链接）
+ * 5. 前端将URL保存到用户资料中
+ *
+ * 所需后端接口：
+ * POST /common/upload
+ * 请求：multipart/form-data，包含图片文件
+ * 响应：{ code: 200, message: "success", data: { url: "https://oss.aliyun.com/xxx.jpg" } }
+ */
+
+// 处理头像文件选择
+const handleAvatarChange = (file: any) => {
+  // 文件大小验证（限制2MB）
+  const isLt2M = file.size / 1024 / 1024 < 2;
+  if (!isLt2M) {
+    ElMessage.error("上传头像图片大小不能超过 2MB!");
+    return;
+  }
+
+  // 文件格式验证
+  const isJPG = file.type === "image/jpeg" || file.type === "image/png";
+  if (!isJPG) {
+    ElMessage.error("上传头像图片只能是 JPG/PNG 格式!");
+    return;
+  }
+
+  // 生成本地预览URL
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    editForm.value.avatar = e.target?.result as string;
+  };
+  reader.readAsDataURL(file.raw);
+
+  // ⚠️ 【预留】上传到阿里云OSS的逻辑
+  // 当后端提供 /common/upload 接口后，取消以下代码的注释：
+
+  /*
+  const formData = new FormData();
+  formData.append("file", file.raw);
+  
+  // 调用上传接口
+  uploadAvatar(formData).then((response) => {
+    // 获取阿里云OSS返回的URL
+    const ossUrl = response.data.url;
+    editForm.value.avatar = ossUrl;
+    ElMessage.success("图片上传成功");
+  }).catch((error) => {
+    console.error("图片上传失败:", error);
+    ElMessage.error("图片上传失败，请重试");
+    // 恢复原头像
+    editForm.value.avatar = userStore.userInfo?.avatar || "";
+  });
+  */
 };
 
 // 保存个人资料
@@ -799,6 +882,45 @@ onMounted(() => {
 .notification-read-icon {
   color: var(--ease-accent);
   margin-top: var(--spacing-sm);
+}
+
+/* 头像上传组件样式 */
+.avatar-upload-section {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xl);
+}
+
+.avatar-preview {
+  width: 100px;
+  height: 100px;
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  border: 2px solid var(--gray-200);
+  flex-shrink: 0;
+}
+
+.avatar-preview .preview-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.upload-actions {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.upload-tip {
+  font-size: var(--font-sm);
+  color: var(--gray-400);
+  margin: 0;
+}
+
+.avatar-uploader :deep(.el-upload) {
+  cursor: pointer;
 }
 
 /* 响应式 */

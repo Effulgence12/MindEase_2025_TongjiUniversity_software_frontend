@@ -38,7 +38,9 @@ export interface NotificationListResponse {
 export const getDashboard = () => {
   if (USE_MOCK) {
     return mockUserData.getDashboard().then((data) => ({
-      data: { code: 200, message: "success", data },
+      code: 200,
+      message: "success",
+      data,
     })) as any;
   }
   return request.get<ApiResponse<DashboardData>>("/user/dashboard");
@@ -48,7 +50,9 @@ export const getDashboard = () => {
 export const getNotifications = (limit: number = 20) => {
   if (USE_MOCK) {
     return mockUserData.getNotifications(limit).then((data) => ({
-      data: { code: 200, message: "success", data },
+      code: 200,
+      message: "success",
+      data,
     })) as any;
   }
   return request.get<ApiResponse<NotificationListResponse>>(
@@ -61,7 +65,9 @@ export const getNotifications = (limit: number = 20) => {
 export const markNotificationRead = (id: number) => {
   if (USE_MOCK) {
     return mockUserData.markNotificationRead(id).then((data) => ({
-      data: { code: 200, message: "success", data },
+      code: 200,
+      message: "success",
+      data,
     })) as any;
   }
   return request.put<ApiResponse<{ success: boolean }>>(
@@ -73,7 +79,9 @@ export const markNotificationRead = (id: number) => {
 export const markAllNotificationsRead = () => {
   if (USE_MOCK) {
     return mockUserData.markAllNotificationsRead().then((data) => ({
-      data: { code: 200, message: "success", data },
+      code: 200,
+      message: "success",
+      data,
     })) as any;
   }
   return request.put<ApiResponse<{ success: boolean }>>(
