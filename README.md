@@ -110,6 +110,7 @@ VITE_USE_MOCK=false
 
 2. 本地测试(仅测试前端显示)：
    mock 开关设置为 true
+   运行前端后，在登录页点击演示模式按钮进入演示模式
 
 ```env
 VITE_API_BASE_URL=http://localhost:8080/api
