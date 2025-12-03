@@ -82,7 +82,7 @@
         <div class="greeting-bar">
           <div>
             <h1 class="greeting-title">
-              Good Morning,
+              {{ greetingText }},
               <span class="greeting-name">{{
                 userStore.userInfo?.nickname
               }}</span>
@@ -103,7 +103,9 @@
 
         <!-- 页面内容 -->
         <div class="page-content">
-          <router-view />
+          <div class="content-container">
+            <router-view />
+          </div>
         </div>
       </main>
     </div>
@@ -132,6 +134,19 @@ const menuItems = [
 
 // 当前激活的菜单
 const activeMenu = computed(() => route.path);
+
+// 动态问候语（根据时间显示）
+const greetingText = computed(() => {
+  const hour = new Date().getHours();
+
+  if (hour >= 5 && hour < 12) {
+    return "Good Morning";
+  } else if (hour >= 12 && hour < 18) {
+    return "Good Afternoon";
+  } else {
+    return "Good Evening";
+  }
+});
 
 // 用户操作处理
 const handleCommand = (command: string) => {
@@ -436,7 +451,15 @@ const handleCommand = (command: string) => {
 .page-content {
   padding-top: 6rem; /* 为问候栏留出空间 */
   height: 100%;
+}
+
+.content-container {
+  height: 100%;
+  width: 100%;
+  border-radius: 2rem;
+  overflow: hidden;
   overflow-y: auto;
+  background: var(--ease-bg);
 }
 
 @keyframes pulse {

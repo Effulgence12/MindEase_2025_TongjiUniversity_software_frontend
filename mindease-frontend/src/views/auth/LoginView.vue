@@ -115,9 +115,22 @@ const handleLogin = async () => {
       loading.value = true;
       try {
         const res = await login(loginForm);
-
-        // 保存 token 和用户信息（res.data.data 才是实际数据）
         const userData = res.data as any;
+
+        // 根据API文档检查状态码
+        if (userData.status === 2) {
+          ElMessage.warning("您的账号正在审核中，请耐心等待或联系管理员");
+          loading.value = false;
+          return;
+        }
+
+        if (userData.status === 0) {
+          ElMessage.error("您的账号已被禁用");
+          loading.value = false;
+          return;
+        }
+
+        // 状态为1（启用），保存token和用户信息
         userStore.setToken(userData.token);
         userStore.setUserInfo({
           userId: userData.userId,
@@ -125,13 +138,27 @@ const handleLogin = async () => {
           nickname: userData.nickname || userData.username,
           avatar: userData.avatar || "",
           role: userData.role,
+          status: userData.status || 1,
         });
 
         ElMessage.success("登录成功");
-        router.push("/home");
-      } catch (error) {
+
+        // 根据角色跳转到不同页面
+        if (userData.role === "counselor") {
+          router.push("/counselor/dashboard");
+        } else if (userData.role === "admin") {
+          router.push("/admin/dashboard");
+        } else {
+          router.push("/home");
+        }
+      } catch (error: any) {
         console.error("登录失败:", error);
-        ElMessage.error("登录失败，请检查后端服务是否启动");
+        // 处理403错误（账号审核中或已禁用）
+        if (error.response?.status === 403) {
+          ElMessage.error(error.response?.data?.message || "登录失败");
+        } else {
+          ElMessage.error("登录失败，请检查用户名和密码");
+        }
       } finally {
         loading.value = false;
       }
@@ -144,14 +171,15 @@ const handleDemoLogin = () => {
   // 模拟Token
   const mockToken = "mock_token_for_development_" + Date.now();
 
-  // 模拟用户信息
+  // 模拟用户信息（普通用户）
   const mockUserInfo = {
     userId: 1001,
     username: "demo_user",
     nickname: "演示用户",
     avatar:
       "https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png",
-    role: "USER",
+    role: "user" as const,
+    status: 1, // 启用状态
   };
 
   // 保存到状态管理

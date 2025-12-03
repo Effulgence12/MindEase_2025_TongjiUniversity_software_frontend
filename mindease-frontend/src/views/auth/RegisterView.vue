@@ -21,6 +21,14 @@
         :rules="registerRules"
         class="register-form"
       >
+        <!-- 角色选择 -->
+        <el-form-item prop="role" label="注册身份">
+          <el-radio-group v-model="registerForm.role" size="large">
+            <el-radio value="user">普通用户</el-radio>
+            <el-radio value="counselor">心理咨询师</el-radio>
+          </el-radio-group>
+        </el-form-item>
+
         <el-form-item prop="username">
           <el-input
             v-model="registerForm.username"
@@ -39,11 +47,21 @@
           />
         </el-form-item>
 
+        <el-form-item prop="phone">
+          <el-input
+            v-model="registerForm.phone"
+            placeholder="请输入手机号"
+            size="large"
+            prefix-icon="Phone"
+            maxlength="11"
+          />
+        </el-form-item>
+
         <el-form-item prop="password">
           <el-input
             v-model="registerForm.password"
             type="password"
-            placeholder="请输入密码"
+            placeholder="请输入密码（至少6位）"
             size="large"
             prefix-icon="Lock"
             show-password
@@ -61,6 +79,17 @@
             @keyup.enter="handleRegister"
           />
         </el-form-item>
+
+        <!-- 咨询师注册提示 -->
+        <el-alert
+          v-if="registerForm.role === 'counselor'"
+          title="咨询师注册说明"
+          type="info"
+          :closable="false"
+          class="role-tip"
+        >
+          注册后需等待管理员审核，审核通过后方可登录使用
+        </el-alert>
 
         <el-form-item>
           <button
@@ -96,10 +125,13 @@ const registerFormRef = ref<FormInstance>();
 const loading = ref(false);
 
 const registerForm = reactive({
+  role: "user" as "user" | "counselor" | "admin",
   username: "",
   nickname: "",
+  phone: "",
   password: "",
   confirmPassword: "",
+  invitationCode: "",
 });
 
 const validateConfirmPassword = (rule: any, value: any, callback: any) => {
@@ -110,7 +142,17 @@ const validateConfirmPassword = (rule: any, value: any, callback: any) => {
   }
 };
 
+const validatePhone = (rule: any, value: any, callback: any) => {
+  const phoneReg = /^1[3-9]\d{9}$/;
+  if (!phoneReg.test(value)) {
+    callback(new Error("请输入正确的手机号"));
+  } else {
+    callback();
+  }
+};
+
 const registerRules: FormRules = {
+  role: [{ required: true, message: "请选择注册身份", trigger: "change" }],
   username: [
     { required: true, message: "请输入用户名", trigger: "blur" },
     {
@@ -121,6 +163,10 @@ const registerRules: FormRules = {
     },
   ],
   nickname: [{ required: true, message: "请输入昵称", trigger: "blur" }],
+  phone: [
+    { required: true, message: "请输入手机号", trigger: "blur" },
+    { validator: validatePhone, trigger: "blur" },
+  ],
   password: [
     { required: true, message: "请输入密码", trigger: "blur" },
     { min: 6, message: "密码长度不能少于6位", trigger: "blur" },
@@ -138,16 +184,33 @@ const handleRegister = async () => {
     if (valid) {
       loading.value = true;
       try {
-        await register({
+        const res = await register({
           username: registerForm.username,
           nickname: registerForm.nickname,
+          phone: registerForm.phone,
           password: registerForm.password,
+          role: registerForm.role,
+          invitationCode: registerForm.invitationCode || undefined,
         });
 
-        ElMessage.success("注册成功，请登录");
+        const registerData = res.data as any;
+
+        // 根据角色和状态给出不同提示
+        if (registerData.role === "counselor" && registerData.status === 2) {
+          ElMessage.success({
+            message: "注册成功！您的账号正在审核中，请耐心等待管理员审核",
+            duration: 5000,
+          });
+        } else {
+          ElMessage.success("注册成功，请登录");
+        }
+
         router.push("/login");
-      } catch (error) {
+      } catch (error: any) {
         console.error("注册失败:", error);
+        ElMessage.error(
+          error.response?.data?.message || "注册失败，请稍后重试"
+        );
       } finally {
         loading.value = false;
       }
@@ -206,6 +269,28 @@ const handleRegister = async () => {
   text-align: center;
   font-size: 14px;
   color: var(--gray-500);
+}
+
+/* 角色提示 */
+.role-tip {
+  margin-bottom: 20px;
+}
+
+/* 角色选择样式 */
+:deep(.el-radio-group) {
+  display: flex;
+  gap: 16px;
+  width: 100%;
+}
+
+:deep(.el-radio) {
+  flex: 1;
+  margin-right: 0;
+}
+
+:deep(.el-form-item__label) {
+  font-weight: 600;
+  color: var(--ease-dark);
 }
 
 .register-footer a {
