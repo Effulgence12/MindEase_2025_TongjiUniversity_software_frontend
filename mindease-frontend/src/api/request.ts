@@ -25,12 +25,11 @@ const service: AxiosInstance = axios.create({
 // 请求拦截器
 service.interceptors.request.use(
   (config) => {
-    // ⭐ 认证预留：从 localStorage 获取 token
-    // 所有API请求自动添加 Authorization 头
-    // 后端需要验证此token来识别用户身份
+    // 从 localStorage 获取 token
+    // 后端通过 "token" 请求头获取JWT（不需要Bearer前缀）
     const token = localStorage.getItem("token");
     if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+      config.headers.token = token;
     }
     return config;
   },

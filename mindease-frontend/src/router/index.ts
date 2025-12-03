@@ -27,7 +27,14 @@ const router = createRouter({
           path: "/home",
           name: "Home",
           component: () => import("@/views/HomeView.vue"),
-          meta: { title: "首页" },
+          meta: { title: "首页", role: "user" },
+        },
+        {
+          path: "/counselor/dashboard",
+          name: "CounselorDashboard",
+          component: () =>
+            import("@/views/counselor/CounselorDashboardView.vue"),
+          meta: { title: "咨询师工作台", role: "counselor" },
         },
         {
           path: "/mood-diary",
@@ -66,6 +73,12 @@ const router = createRouter({
           meta: { title: "预约咨询" },
         },
         {
+          path: "/profile",
+          name: "Profile",
+          component: () => import("@/views/profile/ProfileView.vue"),
+          meta: { title: "个人中心" },
+        },
+        {
           path: "/my-appointments",
           name: "MyAppointments",
           component: () => import("@/views/appointment/MyAppointmentsView.vue"),
@@ -76,12 +89,6 @@ const router = createRouter({
           name: "EmotionReport",
           component: () => import("@/views/report/EmotionReportView.vue"),
           meta: { title: "情绪报告" },
-        },
-        {
-          path: "/profile",
-          name: "Profile",
-          component: () => import("@/views/user/ProfileView.vue"),
-          meta: { title: "个人中心" },
         },
       ],
     },
