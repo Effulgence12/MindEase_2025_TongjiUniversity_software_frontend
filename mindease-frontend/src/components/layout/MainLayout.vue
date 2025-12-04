@@ -61,15 +61,34 @@
                 <span class="user-name">{{
                   userStore.userInfo?.nickname
                 }}</span>
-                <span class="user-role">会员用户</span>
+                <span class="user-role">{{ userRoleText }}</span>
               </div>
             </div>
             <template #dropdown>
               <el-dropdown-menu>
-                <el-dropdown-item command="profile">个人中心</el-dropdown-item>
-                <el-dropdown-item command="logout" divided
-                  >退出登录</el-dropdown-item
+                <!-- 待审核咨询师不显示个人中心 -->
+                <el-dropdown-item
+                  v-if="
+                    !(
+                      userStore.userInfo?.role?.toUpperCase() === 'COUNSELOR' &&
+                      userStore.userInfo?.status === 2
+                    )
+                  "
+                  command="profile"
                 >
+                  个人中心
+                </el-dropdown-item>
+                <el-dropdown-item
+                  command="logout"
+                  :divided="
+                    !(
+                      userStore.userInfo?.role?.toUpperCase() === 'COUNSELOR' &&
+                      userStore.userInfo?.status === 2
+                    )
+                  "
+                >
+                  退出登录
+                </el-dropdown-item>
               </el-dropdown-menu>
             </template>
           </el-dropdown>
@@ -113,7 +132,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from "vue";
+import { ref, computed, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useUserStore } from "@/stores/user";
 import { ElMessage } from "element-plus";
@@ -122,18 +141,75 @@ const route = useRoute();
 const router = useRouter();
 const userStore = useUserStore();
 
-// 菜单项配置
-const menuItems = [
-  { path: "/home", icon: "fa-home", title: "用户首页" },
-  { path: "/mood-diary", icon: "fa-book-open", title: "情绪日记" },
-  { path: "/ai-chat", icon: "fa-comments", title: "AI 智能咨询" },
-  { path: "/assessment", icon: "fa-clipboard-list", title: "心理健康测评" },
-  { path: "/counselor-list", icon: "fa-user-doctor", title: "咨询师推荐" },
-  { path: "/emotion-report", icon: "fa-chart-line", title: "情绪报告" },
-];
+// 组件挂载时获取用户信息（防止刷新后userInfo丢失）
+onMounted(async () => {
+  // 如果有token但没有用户信息，则重新获取
+  if (userStore.token && !userStore.userInfo) {
+    try {
+      await userStore.fetchUserInfo();
+    } catch (error) {
+      // 如果获取失败（token无效），会被响应拦截器处理并跳转登录页
+      console.error("获取用户信息失败:", error);
+    }
+  }
+});
+
+// 菜单项配置 - 根据用户角色动态显示
+const menuItems = computed(() => {
+  const userRole = userStore.userInfo?.role?.toUpperCase();
+  const userStatus = userStore.userInfo?.status;
+
+  // 咨询师菜单
+  if (userRole === "COUNSELOR") {
+    // 待审核咨询师：只显示审核状态（不显示其他菜单）
+    if (userStatus === 2) {
+      return [
+        {
+          path: "/counselor/audit-pending",
+          icon: "fa-clock",
+          title: "资质审核",
+        },
+      ];
+    }
+    // 已审核咨询师：显示工作台
+    return [
+      { path: "/counselor/dashboard", icon: "fa-home", title: "工作台" },
+      { path: "/profile", icon: "fa-user-cog", title: "个人设置" },
+    ];
+  }
+
+  // 管理员菜单
+  if (userRole === "ADMIN") {
+    return [
+      { path: "/admin/dashboard", icon: "fa-home", title: "管理员工作台" },
+      { path: "/profile", icon: "fa-user-cog", title: "个人设置" },
+    ];
+  }
+
+  // 普通用户菜单
+  return [
+    { path: "/home", icon: "fa-home", title: "用户首页" },
+    { path: "/mood-diary", icon: "fa-book-open", title: "情绪日记" },
+    { path: "/ai-chat", icon: "fa-comments", title: "AI 智能咨询" },
+    { path: "/assessment", icon: "fa-clipboard-list", title: "心理健康测评" },
+    { path: "/counselor-list", icon: "fa-user-doctor", title: "咨询师推荐" },
+    { path: "/emotion-report", icon: "fa-chart-line", title: "情绪报告" },
+  ];
+});
 
 // 当前激活的菜单
 const activeMenu = computed(() => route.path);
+
+// 用户角色文本
+const userRoleText = computed(() => {
+  const userRole = userStore.userInfo?.role?.toUpperCase();
+  const roleMap: Record<string, string> = {
+    USER: "会员用户",
+    COUNSELOR: "咨询师",
+    ADMIN: "管理员",
+  };
+  return roleMap[userRole || ""] || "普通用户";
+});
 
 // 动态问候语（根据时间显示）
 const greetingText = computed(() => {

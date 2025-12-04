@@ -50,8 +50,12 @@ service.interceptors.response.use(
 
       // 401: 未授权，跳转登录页
       if (res.code === 401) {
+        // 清除所有认证信息
         localStorage.removeItem("token");
-        window.location.href = "/login";
+        // 注意：直接跳转，避免循环
+        if (window.location.pathname !== "/login") {
+          window.location.href = "/login";
+        }
       }
 
       return Promise.reject(new Error(res.message || "请求失败"));
@@ -66,8 +70,12 @@ service.interceptors.response.use(
       switch (error.response.status) {
         case 401:
           ElMessage.error("未授权，请重新登录");
+          // 清除所有认证信息
           localStorage.removeItem("token");
-          window.location.href = "/login";
+          // 注意：直接跳转，避免循环
+          if (window.location.pathname !== "/login") {
+            window.location.href = "/login";
+          }
           break;
         case 403:
           ElMessage.error("拒绝访问");
