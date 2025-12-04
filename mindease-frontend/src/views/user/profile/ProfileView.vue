@@ -54,8 +54,8 @@
         </div>
       </div>
 
-      <!-- 关键指标 -->
-      <div class="stats-section" v-if="dashboardData">
+      <!-- 关键指标（仅普通用户显示） -->
+      <div class="stats-section" v-if="dashboardData && isNormalUser">
         <div class="stat-item">
           <div class="stat-label">心情均分</div>
           <div class="stat-value stat-accent">
@@ -79,9 +79,9 @@
     </div>
 
     <!-- 下部内容：两列布局 -->
-    <div class="content-grid">
-      <!-- 左侧：近期预约 -->
-      <div class="appointments-panel glass-panel">
+    <div :class="['content-grid', { 'single-column': !isNormalUser }]">
+      <!-- 左侧：近期预约（仅普通用户显示） -->
+      <div class="appointments-panel glass-panel" v-if="isNormalUser">
         <div class="panel-header">
           <h3 class="panel-title">
             <i class="far fa-calendar-alt"></i>
@@ -129,10 +129,15 @@
             <i class="far fa-bell"></i>
             通知中心
           </h3>
-          <el-button text @click="handleMarkAllRead" :loading="markAllLoading">
+          <!-- ===== TODO: 标记全部已读功能 ===== -->
+          <!-- 问题：后端缺少 PUT /user/notifications/read-all 接口 -->
+          <!-- 位置：1205问题汇总.md #问题1 -->
+          <!-- 解决后取消下方注释即可启用 -->
+          <!-- <el-button text @click="handleMarkAllRead" :loading="markAllLoading">
             <i class="fas fa-check-double"></i>
             全部已读
-          </el-button>
+          </el-button> -->
+          <!-- ===== END TODO ===== -->
         </div>
 
         <div class="notifications-list" v-loading="notificationsLoading">
@@ -267,6 +272,12 @@ const defaultAvatar = computed(() => {
 });
 
 // 角色文本
+// 判断是否为普通用户
+const isNormalUser = computed(() => {
+  const role = userStore.userInfo?.role?.toUpperCase();
+  return role === "USER" || !role;
+});
+
 const roleText = computed(() => {
   const roleMap = {
     user: "会员用户",
@@ -679,6 +690,16 @@ onMounted(() => {
   display: grid;
   grid-template-columns: 1fr 2fr;
   gap: var(--spacing-lg);
+}
+
+/* 单列布局（咨询师/管理员） */
+.content-grid.single-column {
+  grid-template-columns: 1fr;
+}
+
+.content-grid.single-column .notifications-panel {
+  max-width: 800px;
+  margin: 0 auto;
 }
 
 @media (max-width: 1024px) {

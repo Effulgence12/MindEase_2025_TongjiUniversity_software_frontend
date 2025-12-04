@@ -13,23 +13,31 @@ front/                                  # 前端根目录
 │   │   ├── api/                       # API接口封装
 │   │   │   ├── request.ts            # Axios封装（已完成）
 │   │   │   ├── auth.ts               # 认证接口（已完成）
-│   │   │   └── mood.ts               # 情绪日记接口（已完成）
+│   │   │   ├── mood.ts               # 情绪日记接口（已完成）
+│   │   │   ├── counselor.ts          # 咨询师审核接口（已完成）
+│   │   │   └── user.ts               # 用户中心接口（已完成）
 │   │   ├── components/
 │   │   │   ├── layout/
 │   │   │   │   └── MainLayout.vue    # 主布局（已完成）
-│   │   │   └── common/               # 公共组件（待开发）
+│   │   │   └── common/               # 公共组件（已完成）
 │   │   ├── views/
-│   │   │   ├── auth/
+│   │   │   ├── auth/                 # 认证模块（通用）
 │   │   │   │   ├── LoginView.vue     # 登录页（已完成）
 │   │   │   │   └── RegisterView.vue  # 注册页（已完成）
-│   │   │   ├── HomeView.vue          # 首页（已完成）
-│   │   │   ├── mood/                 # 情绪日记模块（待开发）
-│   │   │   ├── assessment/           # 心理测评模块（待开发）
-│   │   │   ├── chat/                 # AI咨询模块（待开发）
-│   │   │   ├── counselor/            # 咨询师模块（待开发）
-│   │   │   ├── appointment/          # 预约模块（待开发）
-│   │   │   ├── report/               # 报告模块（待开发）
-│   │   │   └── user/                 # 用户中心（待开发）
+│   │   │   ├── user/                 # 普通用户端
+│   │   │   │   ├── HomeView.vue      # 首页（已完成）
+│   │   │   │   ├── mood/             # 情绪日记（已完成）
+│   │   │   │   ├── chat/             # AI咨询（已完成）
+│   │   │   │   ├── assessment/       # 心理测评（已完成）
+│   │   │   │   ├── counselor/        # 咨询师推荐（已完成）
+│   │   │   │   ├── appointment/      # 预约管理（已完成）
+│   │   │   │   ├── profile/          # 个人中心（已完成）
+│   │   │   │   └── report/           # 情绪报告（已完成）
+│   │   │   ├── counselor/            # 咨询师端
+│   │   │   │   ├── DashboardView.vue     # 工作台（待开发）
+│   │   │   │   └── AuditPendingView.vue  # 审核页面（已完成）
+│   │   │   └── admin/                # 管理员端
+│   │   │       └── DashboardView.vue     # 管理员工作台（待开发）
 │   │   ├── stores/
 │   │   │   └── user.ts               # 用户状态管理（已完成）
 │   │   ├── router/
@@ -42,6 +50,8 @@ front/                                  # 前端根目录
 │   ├── vite.config.ts                 # Vite构建配置
 │   └── tsconfig.json                  # TypeScript配置
 │
+├── backend/                            # 后端工程（供前端参考）
+├── 1205问题汇总.md                   # 待解决问题列表
 ├── .gitignore                          # Git忽略规则
 └── README.md                           # 本文件
 ```
@@ -178,5 +188,12 @@ VITE_API_BASE_URL=https://api.mindease.com/api
 
 1. 基本完成个人中心(个人中心目前缺少：图片上传接口)
 2. 前后端初步联调
+
+### 12.05
+
+1. 完善适配咨询师审核流程：适配后端受限 Token 机制，实现三端分离
+2. 重构文件架构：按 user/counselor/admin 三端组织视图文件，但目前counselor和admin端仅有空白占位页面，后续待开发 如果测试时需要审批操作可以在apifox页面纯后端操作，配合测试
+3. 修复多个路由问题：角色权限控制、status 字段缺失、菜单显示等
+4. 优化个人中心：根据角色动态显示内容
 
 **MindEase Frontend Repository** | 同济大学软件工程课程设计 2025

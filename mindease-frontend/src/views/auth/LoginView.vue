@@ -81,7 +81,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive } from "vue";
+import { ref, reactive, nextTick } from "vue";
 import { useRouter } from "vue-router";
 import { ElMessage, type FormInstance, type FormRules } from "element-plus";
 import { login } from "@/api/auth";
@@ -117,38 +117,44 @@ const handleLogin = async () => {
         const res = await login(loginForm);
         const userData = res.data as any;
 
-        // 根据API文档检查状态码
-        if (userData.status === 2) {
-          ElMessage.warning("您的账号正在审核中，请耐心等待或联系管理员");
-          loading.value = false;
-          return;
-        }
-
+        // 检查账号状态
         if (userData.status === 0) {
           ElMessage.error("您的账号已被禁用");
           loading.value = false;
           return;
         }
 
-        // 状态为1（启用），保存token和用户信息
+        // 保存token
         userStore.setToken(userData.token);
-        userStore.setUserInfo({
-          userId: userData.userId,
-          username: userData.username,
-          nickname: userData.nickname || userData.username,
-          avatar: userData.avatar || "",
-          role: userData.role,
-          status: userData.status || 1,
+
+        // 获取完整用户信息
+        console.log("[登录] token已保存，开始获取完整用户信息...");
+        const fullUserInfo = await userStore.fetchUserInfo();
+        console.log("[登录] 获取到完整用户信息：", {
+          role: fullUserInfo.role,
+          status: fullUserInfo.status,
+          userId: fullUserInfo.userId,
         });
 
         ElMessage.success("登录成功");
 
-        // 根据角色跳转到不同页面
-        if (userData.role === "counselor") {
-          router.push("/counselor/dashboard");
-        } else if (userData.role === "admin") {
+        // 根据角色和状态跳转到不同页面
+        if (fullUserInfo.role?.toUpperCase() === "COUNSELOR") {
+          // 咨询师根据审核状态跳转
+          if (fullUserInfo.status === 2) {
+            // 待审核：跳转到待审核专用页面
+            console.log("[登录] 待审核咨询师，跳转到 /counselor/audit-pending");
+            router.push("/counselor/audit-pending");
+          } else {
+            // 已审核：跳转到工作台
+            console.log("[登录] 已审核咨询师，跳转到 /counselor/dashboard");
+            router.push("/counselor/dashboard");
+          }
+        } else if (fullUserInfo.role?.toUpperCase() === "ADMIN") {
+          console.log("[登录] 管理员，跳转到 /admin/dashboard");
           router.push("/admin/dashboard");
         } else {
+          console.log("[登录] 普通用户，跳转到 /home");
           router.push("/home");
         }
       } catch (error: any) {
