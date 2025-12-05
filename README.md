@@ -27,12 +27,12 @@ front/                                  # 前端根目录
 │   │   │   ├── user/                 # 普通用户端
 │   │   │   │   ├── HomeView.vue      # 首页（已完成）
 │   │   │   │   ├── mood/             # 情绪日记（已完成）
-│   │   │   │   ├── chat/             # AI咨询（已完成）
+│   │   │   │   ├── chat/             # AI咨询（未完成）
 │   │   │   │   ├── assessment/       # 心理测评（已完成）
-│   │   │   │   ├── counselor/        # 咨询师推荐（已完成）
-│   │   │   │   ├── appointment/      # 预约管理（已完成）
+│   │   │   │   ├── counselor/        # 咨询师推荐（未完成）
+│   │   │   │   ├── appointment/      # 预约管理（未完成）
 │   │   │   │   ├── profile/          # 个人中心（已完成）
-│   │   │   │   └── report/           # 情绪报告（已完成）
+│   │   │   │   └── report/           # 情绪报告（未完成）
 │   │   │   ├── counselor/            # 咨询师端
 │   │   │   │   ├── DashboardView.vue     # 工作台（待开发）
 │   │   │   │   └── AuditPendingView.vue  # 审核页面（已完成）
@@ -189,11 +189,17 @@ VITE_API_BASE_URL=https://api.mindease.com/api
 1. 基本完成个人中心(个人中心目前缺少：图片上传接口)
 2. 前后端初步联调
 
-### 12.05
+### 12.04
 
 1. 完善适配咨询师审核流程：适配后端受限 Token 机制，实现三端分离
-2. 重构文件架构：按 user/counselor/admin 三端组织视图文件，但目前counselor和admin端仅有空白占位页面，后续待开发 如果测试时需要审批操作可以在apifox页面纯后端操作，配合测试
+2. 重构文件架构：按 user/counselor/admin 三端组织视图文件，但目前 counselor 和 admin 端仅有空白占位页面，后续待开发 如果测试时需要审批操作可以在 apifox 页面纯后端操作，配合测试
 3. 修复多个路由问题：角色权限控制、status 字段缺失、菜单显示等
 4. 优化个人中心：根据角色动态显示内容
+
+### 12.05
+
+1. 完成用户端心理测评模块
+2. 修复头像显示 bug
+3. 修复部分 api 字段缺失
 
 **MindEase Frontend Repository** | 同济大学软件工程课程设计 2025

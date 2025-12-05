@@ -18,7 +18,7 @@ export interface RegisterParams {
   invitationCode?: string; // admin注册需要邀请码
 }
 
-// 用户信息
+// 用户信息（严格对齐后端UserProfileVO）
 export interface UserInfo {
   userId: number;
   username: string;
@@ -26,18 +26,15 @@ export interface UserInfo {
   avatar: string;
   role: "user" | "counselor" | "admin";
   status: number; // 1=启用, 2=待审核, 0=禁用
-  phone?: string;
   createTime?: string;
 }
 
-// 登录响应
+// 登录响应（严格对齐后端UserLoginVO）
 export interface LoginResponse {
   userId: number;
   username: string;
   nickname?: string;
-  avatar?: string;
   role: "user" | "counselor" | "admin";
-  status?: number;
   token: string;
 }
 

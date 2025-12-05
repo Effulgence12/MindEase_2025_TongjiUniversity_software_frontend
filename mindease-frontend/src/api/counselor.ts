@@ -18,10 +18,9 @@ export interface AuditSubmitResponse {
 }
 
 /**
- * 审核状态
+ * 审核状态（严格对齐后端AuditStatusVO）
  */
 export interface AuditStatus {
-  realName?: string;
   latestStatus: "PENDING" | "APPROVED" | "REJECTED";
   auditRemark?: string;
   submitTime: string;

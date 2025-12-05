@@ -15,13 +15,6 @@
       <div v-if="auditStatus" class="audit-info">
         <div class="info-row">
           <span class="label">
-            <i class="fas fa-user"></i>
-            真实姓名
-          </span>
-          <span class="value">{{ auditStatus.realName || "未填写" }}</span>
-        </div>
-        <div class="info-row">
-          <span class="label">
             <i class="fas fa-file-alt"></i>
             审核状态
           </span>

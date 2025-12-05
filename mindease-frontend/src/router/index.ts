@@ -55,6 +55,27 @@ const router = createRouter({
           meta: { title: "心理测评", role: "user" },
         },
         {
+          path: "/assessment/:scaleKey",
+          name: "AssessmentDetail",
+          component: () =>
+            import("@/views/user/assessment/AssessmentDetailView.vue"),
+          meta: { title: "测评答题", role: "user" },
+        },
+        {
+          path: "/assessment/result/:recordId",
+          name: "AssessmentResult",
+          component: () =>
+            import("@/views/user/assessment/AssessmentResultView.vue"),
+          meta: { title: "测评结果", role: "user" },
+        },
+        {
+          path: "/assessment/history",
+          name: "AssessmentHistory",
+          component: () =>
+            import("@/views/user/assessment/AssessmentHistoryView.vue"),
+          meta: { title: "测评历史", role: "user" },
+        },
+        {
           path: "/counselor-list",
           name: "CounselorList",
           component: () =>

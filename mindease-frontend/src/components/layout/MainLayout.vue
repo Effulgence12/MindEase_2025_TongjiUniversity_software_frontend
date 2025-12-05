@@ -56,7 +56,10 @@
         <div class="user-section">
           <el-dropdown @command="handleCommand">
             <div class="user-card">
-              <el-avatar :src="userStore.userInfo?.avatar" :size="40" />
+              <el-avatar
+                :src="userStore.userInfo?.avatar || defaultAvatar"
+                :size="40"
+              />
               <div class="user-info">
                 <span class="user-name">{{
                   userStore.userInfo?.nickname
@@ -140,6 +143,14 @@ import { ElMessage } from "element-plus";
 const route = useRoute();
 const router = useRouter();
 const userStore = useUserStore();
+
+// 默认头像（使用第三方服务生成带昵称首字母的头像）
+const defaultAvatar = computed(() => {
+  const name = userStore.userInfo?.nickname || "User";
+  return `https://ui-avatars.com/api/?name=${encodeURIComponent(
+    name
+  )}&background=E8E1D9&color=5F7A6A&size=128`;
+});
 
 // 组件挂载时获取用户信息（防止刷新后userInfo丢失）
 onMounted(async () => {
