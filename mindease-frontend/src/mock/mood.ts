@@ -7,7 +7,7 @@ import type { MoodLogItem, CreateMoodLogParams } from "@/api/mood";
 let mockLogsStorage: MoodLogItem[] = [
   {
     id: 5001,
-    logDate: "2024-11-27 14:00:00",
+    logDate: "2024-11-27T14:00:00",
     moodType: "Happy",
     moodScore: 8,
     content:
@@ -17,7 +17,7 @@ let mockLogsStorage: MoodLogItem[] = [
   },
   {
     id: 5002,
-    logDate: "2024-11-26 10:30:00",
+    logDate: "2024-11-26T10:30:00",
     moodType: "Calm",
     moodScore: 7,
     content: "工作顺利完成，感觉平静。中午和同事一起吃了午饭，聊得很开心。",
@@ -26,7 +26,7 @@ let mockLogsStorage: MoodLogItem[] = [
   },
   {
     id: 5003,
-    logDate: "2024-11-25 16:00:00",
+    logDate: "2024-11-25T16:00:00",
     moodType: "Anxious",
     moodScore: 4,
     content:
@@ -36,7 +36,7 @@ let mockLogsStorage: MoodLogItem[] = [
   },
   {
     id: 5004,
-    logDate: "2024-11-24 20:15:00",
+    logDate: "2024-11-24T20:15:00",
     moodType: "Excited",
     moodScore: 9,
     content: "收到了升职的好消息！太开心了，这段时间的努力终于有了回报。",
@@ -45,7 +45,7 @@ let mockLogsStorage: MoodLogItem[] = [
   },
   {
     id: 5005,
-    logDate: "2024-11-23 08:00:00",
+    logDate: "2024-11-23T08:00:00",
     moodType: "Tired",
     moodScore: 5,
     content:
@@ -55,7 +55,7 @@ let mockLogsStorage: MoodLogItem[] = [
   },
   {
     id: 5006,
-    logDate: "2024-11-22 19:30:00",
+    logDate: "2024-11-22T19:30:00",
     moodType: "Happy",
     moodScore: 8,
     content:
@@ -65,7 +65,7 @@ let mockLogsStorage: MoodLogItem[] = [
   },
   {
     id: 5007,
-    logDate: "2024-11-21 15:45:00",
+    logDate: "2024-11-21T15:45:00",
     moodType: "Sad",
     moodScore: 3,
     content: "项目被否决了，之前的努力都白费了。感觉很沮丧，需要调整一下心态。",
@@ -74,7 +74,7 @@ let mockLogsStorage: MoodLogItem[] = [
   },
   {
     id: 5008,
-    logDate: "2024-11-20 11:00:00",
+    logDate: "2024-11-20T11:00:00",
     moodType: "Calm",
     moodScore: 6,
     content:
@@ -185,7 +185,7 @@ export const mockMoodData = {
         message: "更新成功",
         data: {
           logId: id,
-          updatedAt: new Date().toISOString().slice(0, 19).replace("T", " "),
+          aiAnalysis: "日记已更新，继续保持记录的好习惯！",
         },
       };
     }
@@ -209,49 +209,42 @@ export const mockMoodData = {
     };
   },
 
-  // 获取情绪趋势（7天）
+  // 获取情绪趋势（7天）- 严格对齐后端MoodTrendVO
   getMoodTrend: {
     code: 200,
     message: "success",
     data: {
-      days: 7,
-      trend: [
-        { date: "2024-11-21", score: 6.5, moodType: "Calm" },
-        { date: "2024-11-22", score: 7.0, moodType: "Happy" },
-        { date: "2024-11-23", score: 6.8, moodType: "Calm" },
-        { date: "2024-11-24", score: 7.5, moodType: "Happy" },
-        { date: "2024-11-25", score: 5.0, moodType: "Anxious" },
-        { date: "2024-11-26", score: 7.2, moodType: "Calm" },
-        { date: "2024-11-27", score: 8.0, moodType: "Happy" },
+      dates: [
+        "2024-11-21",
+        "2024-11-22",
+        "2024-11-23",
+        "2024-11-24",
+        "2024-11-25",
+        "2024-11-26",
+        "2024-11-27",
       ],
-      average: 6.86,
-      positiveRate: 0.71, // 积极情绪占比
-      mostFrequentMood: "Happy",
+      scores: [6, 7, 6, 7, 5, 7, 8], // 整数数组
+      avgScore: 6.86,
+      positiveRate: 0.71,
+      continuousDays: 7,
     },
   },
 
-  // 获取情绪统计
+  // 获取情绪统计 - 严格对齐后端MoodStatisticsVO
   getMoodStats: {
     code: 200,
     message: "success",
     data: {
-      totalLogs: 42,
-      continuousDays: 7,
-      averageScore: 6.8,
-      moodDistribution: {
-        Happy: 18,
-        Calm: 12,
-        Anxious: 6,
-        Sad: 3,
-        Tired: 2,
-        Excited: 1,
+      distribution: {
+        Happy: "18",
+        Calm: "12",
+        Anxious: "6",
+        Sad: "3",
+        Tired: "2",
+        Excited: "1",
       },
-      topTags: [
-        { tag: "工作", count: 25 },
-        { tag: "社交", count: 12 },
-        { tag: "运动", count: 8 },
-        { tag: "家庭", count: 6 },
-      ],
+      totalLogs: 42,
+      avgScore: 6.8,
     },
   },
 };

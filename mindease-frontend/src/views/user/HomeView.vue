@@ -44,10 +44,15 @@ const loadMoodTrend = async () => {
   trendLoading.value = true;
   try {
     const res = (await getMoodTrend(7)) as any;
-    const data = res.data.data;
+    const data = res.data;
 
-    trendData.value = data.trend;
-    avgScore.value = data.average;
+    // 转换后端数据格式：将dates和scores数组转换为MoodTrendItem[]
+    trendData.value = data.dates.map((date: string, index: number) => ({
+      date,
+      score: data.scores[index],
+    }));
+
+    avgScore.value = data.avgScore;
     positiveRate.value = Math.round(data.positiveRate * 100);
     continuousDays.value = data.continuousDays;
   } catch (error) {
