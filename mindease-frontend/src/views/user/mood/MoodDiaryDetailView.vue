@@ -173,7 +173,7 @@ const loadDetail = async () => {
 
   try {
     const res = (await getMoodLogDetail(Number(id))) as any;
-    diary.value = res.data.data;
+    diary.value = res.data;
 
     // TODO: 从后端获取上一篇/下一篇信息
     hasPrev.value = false;

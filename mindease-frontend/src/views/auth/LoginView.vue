@@ -117,13 +117,6 @@ const handleLogin = async () => {
         const res = await login(loginForm);
         const userData = res.data as any;
 
-        // 检查账号状态
-        if (userData.status === 0) {
-          ElMessage.error("您的账号已被禁用");
-          loading.value = false;
-          return;
-        }
-
         // 保存token
         userStore.setToken(userData.token);
 

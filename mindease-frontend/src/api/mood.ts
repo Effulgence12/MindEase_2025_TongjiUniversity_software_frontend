@@ -74,35 +74,32 @@ export interface CreateMoodLogParams {
   logDate: string;
 }
 
-// 提交响应
+// 提交响应（严格对齐后端MoodLogVO）
 export interface CreateMoodResponse {
   logId: number;
   aiAnalysis: string;
 }
 
-// 情绪趋势数据项
+// 情绪趋势数据项（前端转换使用）
 export interface MoodTrendItem {
   date: string;
   score: number;
-  moodType: MoodType;
 }
 
-// 情绪趋势响应
+// 情绪趋势响应（严格对齐后端MoodTrendVO）
 export interface MoodTrendResponse {
-  days: number;
-  trend: MoodTrendItem[];
-  average: number;
-  positiveRate: number;
-  mostFrequentMood: MoodType;
+  dates: string[]; // 日期数组
+  scores: number[]; // 分数数组
+  avgScore: number; // 平均分
+  positiveRate: number; // 积极情绪占比
+  continuousDays: number; // 连续记录天数
 }
 
-// 情绪统计响应
+// 情绪统计响应（严格对齐后端MoodStatisticsVO）
 export interface MoodStatsResponse {
-  totalLogs: number;
-  continuousDays: number;
-  averageScore: number;
-  moodDistribution: Record<string, number>;
-  topTags: Array<{ tag: string; count: number }>;
+  distribution: Record<string, string>; // 情绪分布，注意值是string类型
+  totalLogs: number; // 总记录数
+  avgScore: number; // 平均分
 }
 
 // ==================== API函数 ====================
@@ -116,7 +113,7 @@ export function createMoodLog(data: CreateMoodLogParams) {
   if (USE_MOCK) {
     return new Promise((resolve) => {
       setTimeout(() => {
-        resolve({ data: mockMoodData.createMoodLog(data) });
+        resolve(mockMoodData.createMoodLog(data) as any);
       }, 500);
     });
   }
@@ -134,7 +131,7 @@ export function getMoodLogs(limit = 10, offset = 0) {
   if (USE_MOCK) {
     return new Promise((resolve) => {
       setTimeout(() => {
-        resolve({ data: mockMoodData.getMoodLogs(limit, offset) });
+        resolve(mockMoodData.getMoodLogs(limit, offset) as any);
       }, 300);
     });
   }
@@ -154,7 +151,7 @@ export function getMoodLogDetail(id: number) {
   if (USE_MOCK) {
     return new Promise((resolve) => {
       setTimeout(() => {
-        resolve({ data: mockMoodData.getMoodLogDetail(id) });
+        resolve(mockMoodData.getMoodLogDetail(id) as any);
       }, 300);
     });
   }
@@ -172,7 +169,7 @@ export function updateMoodLog(id: number, data: CreateMoodLogParams) {
   if (USE_MOCK) {
     return new Promise((resolve) => {
       setTimeout(() => {
-        resolve({ data: mockMoodData.updateMoodLog(id, data) });
+        resolve(mockMoodData.updateMoodLog(id, data) as any);
       }, 400);
     });
   }
@@ -190,7 +187,7 @@ export function deleteMoodLog(id: number) {
   if (USE_MOCK) {
     return new Promise((resolve) => {
       setTimeout(() => {
-        resolve({ data: mockMoodData.deleteMoodLog(id) });
+        resolve(mockMoodData.deleteMoodLog(id) as any);
       }, 300);
     });
   }
@@ -208,7 +205,7 @@ export function getMoodTrend(days = 7) {
   if (USE_MOCK) {
     return new Promise((resolve) => {
       setTimeout(() => {
-        resolve({ data: mockMoodData.getMoodTrend });
+        resolve(mockMoodData.getMoodTrend as any);
       }, 300);
     });
   }
@@ -221,18 +218,18 @@ export function getMoodTrend(days = 7) {
 
 /**
  * 获取情绪统计
- * GET /mood/stats
+ * GET /mood/statistics (注意：后端路径是statistics不是stats)
  */
 export function getMoodStats() {
   // Mock数据
   if (USE_MOCK) {
     return new Promise((resolve) => {
       setTimeout(() => {
-        resolve({ data: mockMoodData.getMoodStats });
+        resolve(mockMoodData.getMoodStats as any);
       }, 300);
     });
   }
 
   // 真实请求
-  return request.get<ApiResponse<MoodStatsResponse>>("/mood/stats");
+  return request.get<ApiResponse<MoodStatsResponse>>("/mood/statistics");
 }

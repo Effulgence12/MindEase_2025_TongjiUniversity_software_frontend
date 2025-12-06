@@ -222,7 +222,7 @@ const formData = ref<CreateMoodLogParams>({
   moodScore: 5,
   content: "",
   tags: [],
-  logDate: new Date().toISOString().slice(0, 19).replace("T", " "),
+  logDate: new Date().toISOString().slice(0, 19),
 });
 const submitting = ref(false);
 
@@ -274,7 +274,7 @@ const filteredDiaryList = computed(() => {
     const endDate = filterForm.value.dateRange[1] || "";
     if (startDate && endDate) {
       result = result.filter((item) => {
-        const itemDate = item.logDate.split(" ")[0] || ""; // 提取日期部分 "2024-11-27"
+        const itemDate = item.logDate.split("T")[0] || ""; // ISO格式提取日期部分 "2024-11-27"
         return itemDate >= startDate && itemDate <= endDate;
       });
     }
@@ -315,8 +315,8 @@ const submitDiary = async () => {
     ElMessage.success("日记提交成功");
 
     // 显示AI分析
-    if (res.data.data.aiAnalysis) {
-      ElMessageBox.alert(res.data.data.aiAnalysis, "AI 情绪分析", {
+    if (res.data.aiAnalysis) {
+      ElMessageBox.alert(res.data.aiAnalysis, "AI 情绪分析", {
         confirmButtonText: "好的",
         type: "success",
       });
@@ -328,7 +328,7 @@ const submitDiary = async () => {
       moodScore: 5,
       content: "",
       tags: [],
-      logDate: new Date().toISOString().slice(0, 19).replace("T", " "),
+      logDate: new Date().toISOString().slice(0, 19),
     };
 
     // 刷新列表
@@ -346,7 +346,7 @@ const loadDiaries = async () => {
 
   try {
     const res = (await getMoodLogs(10, 0)) as any;
-    diaryList.value = res.data.data.logs;
+    diaryList.value = res.data.logs;
   } catch (error) {
     console.error("加载失败:", error);
   } finally {
