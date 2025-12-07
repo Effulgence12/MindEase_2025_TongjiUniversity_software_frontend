@@ -41,7 +41,7 @@ service.interceptors.request.use(
 
 // 响应拦截器
 service.interceptors.response.use(
-  (response: AxiosResponse<ApiResponse>) => {
+  (response: AxiosResponse<ApiResponse>): any => {
     const res = response.data;
 
     // 如果返回的状态码不是 200，则认为是错误
@@ -61,6 +61,7 @@ service.interceptors.response.use(
       return Promise.reject(new Error(res.message || "请求失败"));
     }
 
+    // 返回解包后的数据，类型为 ApiResponse
     return res;
   },
   (error) => {
