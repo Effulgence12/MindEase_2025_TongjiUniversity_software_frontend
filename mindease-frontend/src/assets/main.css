@@ -519,6 +519,166 @@ a:hover {
   color: var(--gray-400);
 }
 
+/* ========== 预约模块专用样式 ========== */
+/* 日历日期按钮 */
+.calendar-day {
+  padding: 0.75rem;
+  border: 2px solid var(--gray-200);
+  border-radius: var(--radius-lg);
+  background: white;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  font-weight: 600;
+  text-align: center;
+}
+
+.calendar-day:hover:not(:disabled) {
+  border-color: var(--ease-accent);
+  transform: translateY(-2px);
+}
+
+.calendar-day.active {
+  background: var(--ease-accent);
+  color: white;
+  border-color: var(--ease-accent);
+  box-shadow: 0 4px 12px rgba(123, 158, 137, 0.3);
+}
+
+.calendar-day:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* 时间槽按钮 */
+.time-slot {
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  background: white;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  font-weight: 500;
+  text-align: center;
+}
+
+.time-slot:hover:not(:disabled) {
+  border-color: var(--ease-accent);
+  color: var(--ease-accent-dark);
+  background-color: rgba(123, 158, 137, 0.1);
+}
+
+.time-slot.selected {
+  background-color: var(--ease-accent);
+  color: white;
+  border-color: var(--ease-accent);
+  box-shadow: 0 4px 10px rgba(123, 158, 137, 0.3);
+}
+
+.time-slot:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  background: var(--gray-100);
+}
+
+/* 信息列表项 */
+.info-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.info-item .icon {
+  color: var(--ease-accent);
+  margin-top: 0.125rem;
+}
+
+.info-item .label {
+  font-weight: 600;
+  color: var(--ease-dark);
+  font-size: var(--font-sm);
+}
+
+.info-item .value {
+  color: var(--gray-600);
+  font-size: var(--font-sm);
+}
+
+/* 确认信息框 */
+.confirm-box {
+  background: rgba(232, 225, 217, 0.3);
+  border-radius: var(--radius-xl);
+  padding: var(--spacing-lg);
+}
+
+.confirm-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.5rem 0;
+  font-size: var(--font-sm);
+}
+
+.confirm-row .label {
+  color: var(--gray-600);
+}
+
+.confirm-row .value {
+  font-weight: 500;
+  color: var(--ease-dark);
+}
+
+.confirm-row .price {
+  font-weight: 700;
+  color: var(--ease-accent);
+  font-size: var(--font-lg);
+}
+
+/* 预约卡片 */
+.appointment-card {
+  display: flex;
+  gap: var(--spacing-lg);
+  padding: var(--spacing-lg);
+  border-radius: var(--radius-xl);
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  transition: all 0.3s ease;
+}
+
+.appointment-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.1);
+}
+
+/* 状态徽章 */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-full);
+  font-size: var(--font-xs);
+  font-weight: 600;
+}
+
+.status-badge.pending {
+  background: #fef3c7;
+  color: #ca8a04;
+}
+
+.status-badge.confirmed {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.status-badge.completed {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.status-badge.cancelled {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
 /* 响应式 */
 @media (max-width: 768px) {
   .page-container,

@@ -1,4 +1,5 @@
-// 咨询师相关API
+// 咨询师端相关API（使用者：咨询师）
+// 包含：资质审核等咨询师自己需要使用的接口
 import request from "./request";
 import type { ApiResponse } from "./request";
 
@@ -26,7 +27,7 @@ export interface AuditStatus {
   submitTime: string;
 }
 
-// ============ API函数 ============
+// ============ 咨询师端API ============
 
 /**
  * 提交资质审核

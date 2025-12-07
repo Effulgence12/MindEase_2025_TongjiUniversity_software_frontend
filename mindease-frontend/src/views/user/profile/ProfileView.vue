@@ -87,7 +87,9 @@
             <i class="far fa-calendar-alt"></i>
             近期预约
           </h3>
-          <a href="#" class="panel-link">查看全部</a>
+          <router-link to="/my-appointments" class="panel-link"
+            >查看全部</router-link
+          >
         </div>
 
         <div class="appointments-list">
