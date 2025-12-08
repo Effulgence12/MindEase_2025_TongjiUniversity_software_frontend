@@ -30,6 +30,14 @@ const filterSpecialty = ref("");
 const sortBy = ref<"smart" | "price_asc" | "rating_desc">("smart");
 const searchKeyword = ref("");
 
+// 后端现仅保留 keyword 参数做统一模糊查询，这里将搜索词与专长筛选合并传递
+const buildKeyword = () => {
+  const parts = [searchKeyword.value.trim(), filterSpecialty.value.trim()].filter(
+    (v) => v
+  );
+  return parts.join(" ");
+};
+
 // 专长选项
 const specialtyOptions = [
   { label: "全部专长", value: "" },
@@ -69,9 +77,9 @@ const loadRecommendStatus = async () => {
 const loadCounselors = async () => {
   loading.value = true;
   try {
+    const keyword = buildKeyword();
     const params: any = { sort: sortBy.value };
-    if (searchKeyword.value) params.keyword = searchKeyword.value;
-    if (filterSpecialty.value) params.filterSpecialty = filterSpecialty.value;
+    if (keyword) params.keyword = keyword;
 
     const res = (await getRecommendCounselors(params)) as any;
     counselors.value = res.data.counselors || [];
@@ -246,7 +254,7 @@ onMounted(() => {
         </el-select>
         <el-input
           v-model="searchKeyword"
-          placeholder="搜索咨询师姓名/专长..."
+          placeholder="搜索姓名/职称/地区/专长..."
           clearable
           style="width: 200px"
           @keyup.enter="handleSearch"

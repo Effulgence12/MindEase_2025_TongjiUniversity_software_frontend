@@ -132,13 +132,11 @@ export const getRecommendStatus = () => {
 /**
  * 获取推荐咨询师列表
  * GET /counselor/recommend
- * @param keyword 搜索关键词
- * @param filterSpecialty 筛选领域
+ * @param keyword 搜索关键词（后端仅保留此入口，模糊匹配姓名/职称/简介/地区/专长）
  * @param sort 排序方式: smart, price_asc, rating_desc
  */
 export const getRecommendCounselors = (params?: {
   keyword?: string;
-  filterSpecialty?: string;
   sort?: "smart" | "price_asc" | "rating_desc";
 }) => {
   if (USE_MOCK) {
