@@ -12,6 +12,12 @@ export interface AuditSubmitParams {
   realName: string;
   qualificationUrl: string;
   idCardUrl?: string;
+  title?: string;
+  experienceYears?: number;
+  specialty?: string[];
+  bio?: string;
+  location?: string;
+  pricePerHour?: number;
 }
 
 export interface AuditSubmitResponse {

@@ -131,15 +131,10 @@
             <i class="far fa-bell"></i>
             通知中心
           </h3>
-          <!-- ===== TODO: 标记全部已读功能 ===== -->
-          <!-- 问题：后端缺少 PUT /user/notifications/read-all 接口 -->
-          <!-- 位置：1205问题汇总.md #问题1 -->
-          <!-- 解决后取消下方注释即可启用 -->
-          <!-- <el-button text @click="handleMarkAllRead" :loading="markAllLoading">
+          <el-button text @click="handleMarkAllRead" :loading="markAllLoading">
             <i class="fas fa-check-double"></i>
             全部已读
-          </el-button> -->
-          <!-- ===== END TODO ===== -->
+          </el-button>
         </div>
 
         <div class="notifications-list" v-loading="notificationsLoading">

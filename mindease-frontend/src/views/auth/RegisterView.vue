@@ -143,6 +143,76 @@
           />
         </el-form-item>
 
+        <el-form-item label="职称" prop="title">
+          <el-input
+            v-model="auditForm.title"
+            placeholder="如：国家二级心理咨询师/督导"
+            maxlength="30"
+          />
+        </el-form-item>
+
+        <el-form-item label="从业年限" prop="experienceYears">
+          <el-input-number
+            v-model="auditForm.experienceYears"
+            :min="0"
+            :max="60"
+            controls-position="right"
+            style="width: 200px"
+          />
+          <span class="hint-text">年</span>
+        </el-form-item>
+
+        <el-form-item label="专长领域" prop="specialty">
+          <el-select
+            v-model="auditForm.specialty"
+            multiple
+            filterable
+            allow-create
+            default-first-option
+            placeholder="请选择或输入专长"
+            style="width: 100%"
+          >
+            <el-option
+              v-for="item in specialtyOptions"
+              :key="item"
+              :label="item"
+              :value="item"
+            />
+          </el-select>
+        </el-form-item>
+
+        <el-form-item label="个人简介" prop="bio">
+          <el-input
+            v-model="auditForm.bio"
+            type="textarea"
+            :rows="3"
+            maxlength="300"
+            show-word-limit
+            placeholder="补充专业背景、擅长人群/疗法等，便于审核与匹配"
+          />
+        </el-form-item>
+
+        <el-form-item label="所在城市" prop="location">
+          <el-input
+            v-model="auditForm.location"
+            placeholder="如：上海浦东 / 线上"
+            maxlength="50"
+          />
+        </el-form-item>
+
+        <el-form-item label="每小时价格" prop="pricePerHour">
+          <el-input-number
+            v-model="auditForm.pricePerHour"
+            :min="0"
+            :step="50"
+            :max="2000"
+            controls-position="right"
+            style="width: 220px"
+            placeholder="单位：元"
+          />
+          <span class="hint-text">元/小时</span>
+        </el-form-item>
+
         <el-form-item label="资格证书" prop="qualificationUrl" required>
           <div class="upload-section">
             <el-upload
@@ -237,6 +307,7 @@ import { ref, reactive } from "vue";
 import { useRouter } from "vue-router";
 import { ElMessage, type FormInstance, type FormRules } from "element-plus";
 import { register } from "@/api/auth";
+import { updateUserProfile } from "@/api/auth";
 import { submitAudit } from "@/api/counselor";
 import { useUserStore } from "@/stores/user";
 
@@ -264,7 +335,24 @@ const auditForm = reactive({
   realName: "",
   qualificationUrl: "",
   idCardUrl: "",
+  title: "",
+  experienceYears: null as number | null,
+  specialty: [] as string[],
+  bio: "",
+  location: "",
+  pricePerHour: null as number | null,
 });
+
+// 专长选项示例
+const specialtyOptions = [
+  "焦虑",
+  "抑郁",
+  "失眠",
+  "职场压力",
+  "家庭关系",
+  "情绪管理",
+  "婚恋关系",
+];
 
 const validateConfirmPassword = (rule: any, value: any, callback: any) => {
   if (value !== registerForm.password) {
@@ -313,6 +401,31 @@ const auditRules: FormRules = {
   realName: [{ required: true, message: "请输入真实姓名", trigger: "blur" }],
   qualificationUrl: [
     { required: true, message: "请上传资格证书", trigger: "change" },
+  ],
+  title: [{ required: true, message: "请输入职称", trigger: "blur" }],
+  experienceYears: [
+    { required: true, message: "请输入从业年限", trigger: "change" },
+    {
+      type: "number",
+      min: 0,
+      max: 60,
+      message: "年限需在0-60之间",
+      trigger: "change",
+    },
+  ],
+  specialty: [
+    {
+      type: "array",
+      required: true,
+      message: "请选择至少一个专长领域",
+      trigger: "change",
+    },
+  ],
+  pricePerHour: [
+    { required: true, message: "请输入每小时价格", trigger: "change" },
+  ],
+  location: [
+    { required: true, message: "请输入所在城市/地区", trigger: "blur" },
   ],
 };
 
@@ -456,7 +569,26 @@ const handleSubmitAudit = async () => {
           realName: auditForm.realName,
           qualificationUrl: auditForm.qualificationUrl,
           idCardUrl: auditForm.idCardUrl || undefined,
+          title: auditForm.title,
+          experienceYears: auditForm.experienceYears || undefined,
+          specialty: auditForm.specialty,
+          bio: auditForm.bio,
+          location: auditForm.location,
+          pricePerHour: auditForm.pricePerHour || undefined,
         });
+
+        // 若注册登录后 avatar 为空，则用上传的证书/头像URL回填，避免显示默认首字母头像
+        if (!userStore.userInfo?.avatar && auditForm.qualificationUrl) {
+          try {
+            await updateUserProfile({ avatar: auditForm.qualificationUrl });
+            userStore.setUserInfo({
+              ...(userStore.userInfo as any),
+              avatar: auditForm.qualificationUrl,
+            });
+          } catch (err) {
+            console.warn("更新头像失败（忽略，不影响审核提交流程）", err);
+          }
+        }
 
         ElMessage.success({
           message:
@@ -698,5 +830,11 @@ const handleSkipAudit = () => {
   color: #f57c00;
   font-weight: 600;
   border-color: #ff9800;
+}
+
+.hint-text {
+  margin-left: 8px;
+  color: #888;
+  font-size: 13px;
 }
 </style>

@@ -175,28 +175,19 @@ export const mockCounselorRecommendData = {
   // 获取推荐咨询师列表
   getRecommendCounselors: (params?: {
     keyword?: string;
-    filterSpecialty?: string;
     sort?: string;
   }): RecommendResult => {
     let filteredCounselors = [...mockCounselors];
 
-    // 关键词搜索
-    if (params?.keyword) {
+    // 关键词搜索（姓名/专长/标签/地区均模糊匹配）
+    if (params?.keyword && params.keyword.trim()) {
       const keyword = params.keyword.toLowerCase();
       filteredCounselors = filteredCounselors.filter(
         (c) =>
           c.realName.toLowerCase().includes(keyword) ||
           c.specialty.some((s) => s.toLowerCase().includes(keyword)) ||
-          c.tags.some((t) => t.toLowerCase().includes(keyword))
-      );
-    }
-
-    // 专长筛选
-    if (params?.filterSpecialty) {
-      filteredCounselors = filteredCounselors.filter(
-        (c) =>
-          c.specialty.includes(params.filterSpecialty!) ||
-          c.tags.includes(params.filterSpecialty!)
+          c.tags.some((t) => t.toLowerCase().includes(keyword)) ||
+          (c.location || "").toLowerCase().includes(keyword)
       );
     }
 
