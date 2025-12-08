@@ -307,7 +307,6 @@ import { ref, reactive } from "vue";
 import { useRouter } from "vue-router";
 import { ElMessage, type FormInstance, type FormRules } from "element-plus";
 import { register } from "@/api/auth";
-import { updateUserProfile } from "@/api/auth";
 import { submitAudit } from "@/api/counselor";
 import { useUserStore } from "@/stores/user";
 
@@ -576,19 +575,6 @@ const handleSubmitAudit = async () => {
           location: auditForm.location,
           pricePerHour: auditForm.pricePerHour || undefined,
         });
-
-        // 若注册登录后 avatar 为空，则用上传的证书/头像URL回填，避免显示默认首字母头像
-        if (!userStore.userInfo?.avatar && auditForm.qualificationUrl) {
-          try {
-            await updateUserProfile({ avatar: auditForm.qualificationUrl });
-            userStore.setUserInfo({
-              ...(userStore.userInfo as any),
-              avatar: auditForm.qualificationUrl,
-            });
-          } catch (err) {
-            console.warn("更新头像失败（忽略，不影响审核提交流程）", err);
-          }
-        }
 
         ElMessage.success({
           message:

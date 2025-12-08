@@ -276,7 +276,6 @@ import {
   type FormRules,
 } from "element-plus";
 import { submitAudit, getAuditStatus } from "@/api/counselor";
-import { updateUserProfile } from "@/api/auth";
 import type { AuditStatus } from "@/api/counselor";
 
 const router = useRouter();
@@ -444,19 +443,6 @@ const handleSubmitAudit = async () => {
           submitTime: new Date().toISOString(),
         } as AuditStatus;
         await fetchAuditStatus();
-
-        // 若用户头像仍为空且已上传证书/头像URL，顺便写回个人资料，避免继续显示默认头像
-        if (!userStore.userInfo?.avatar && auditForm.qualificationUrl) {
-          try {
-            await updateUserProfile({ avatar: auditForm.qualificationUrl });
-            userStore.setUserInfo({
-              ...(userStore.userInfo as any),
-              avatar: auditForm.qualificationUrl,
-            });
-          } catch (err) {
-            console.warn("更新头像失败（忽略，不影响审核提交流程）", err);
-          }
-        }
       } catch (error: any) {
         console.error("提交审核失败:", error);
         ElMessage.error(
