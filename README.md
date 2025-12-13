@@ -27,7 +27,7 @@ front/                                  # 前端根目录
 │   │   │   ├── user/                 # 普通用户端
 │   │   │   │   ├── HomeView.vue      # 首页（已完成）
 │   │   │   │   ├── mood/             # 情绪日记（已完成）
-│   │   │   │   ├── chat/             # AI咨询（未完成）
+│   │   │   │   ├── chat/             # AI咨询（已完成）
 │   │   │   │   ├── assessment/       # 心理测评（已完成）
 │   │   │   │   ├── counselor/        # 咨询师推荐（未完成）
 │   │   │   │   ├── appointment/      # 预约管理（已完成）
@@ -154,7 +154,7 @@ VITE_API_BASE_URL=https://api.mindease.com/api
 ### 优先级 P1（第二周）
 
 - [x] 心理测评页面
-- [ ] AI 咨询聊天界面
+- [x] AI 咨询聊天界面
 - [x] 咨询师列表页
 
 ### 优先级 P2（第三周）
@@ -210,5 +210,9 @@ VITE_API_BASE_URL=https://api.mindease.com/api
    情绪报告模块导出有一点小问题
    目前咨询师模块缺乏有效测试数据，且咨询师端未完成，测试不完全
 4. 当前用户端待开发：通知中心 ai 咨询
+
+### 12.13
+1. 对接后端ai对话模块
+2. 目前用户端基本完成
 
 **MindEase Frontend Repository** | 同济大学软件工程课程设计 2025
