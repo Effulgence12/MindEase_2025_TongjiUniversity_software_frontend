@@ -484,104 +484,87 @@
 
 ## 📦 4. AI 咨询模块 (Chat)
 
-### 4.1 创建会话
-
-- 名称: 创建 AI 会话
+4.1 创建会话
+- 名称: 创建AI会话
 - 方法: POST
 - 路径: /chat/session
-- 请求 Body (JSON):
-  {
-  "title": "关于失眠的咨询"
-  }
 - 响应 (JSON):
-  {
+{
   "code": 200,
   "message": "success",
   "data": {
-  "sessionId": "sess_123456",
-  "title": "关于失眠的咨询",
-  "createTime": "2023-10-27 16:00:00"
+    "sessionId": "sess_123456"
   }
-  }
-
-### 4.2 获取会话列表
-
+}
+4.2 获取会话列表
 - 名称: 获取会话列表
 - 方法: GET
 - 路径: /chat/sessions
 - Query 参数: limit=20
 - 响应 (JSON):
-  {
+ {
   "code": 200,
   "message": "success",
   "data": {
-  "sessions": [
-  {
-  "sessionId": "sess_123456",
-  "title": "关于失眠的咨询",
-  "lastMessage": "你可以尝试喝热牛奶...",
-  "createTime": "2023-10-27 16:00:00"
+    "total": 1,
+    "sessions": [
+      {
+        "sessionId": "sess_123456",
+        "session_title": "关于失眠的咨询",
+        "createTime": "2023-10-27T16:00:00"
+      }
+    ]
   }
-  ]
-  }
-  }
-
-### 4.3 发送消息 (流式)
-
+}
+4.3 发送消息 (流式)
 - 名称: 发送消息(Stream)
 - 方法: POST
 - 路径: /chat/message
-- 注意: ApiFox 中请在“高级设置”里开启“返回响应”为 Event Stream 模拟流式，或者作为普通 JSON 处理。
+- 注意: ApiFox 中请在“高级设置”里开启“返回响应”为 Event Stream 模拟流式，或者作为普通JSON处理。
 - 请求 Body (JSON):
-  {
+{
   "sessionId": "sess_123456",
   "content": "我最近总是睡不着"
-  }
+}
 - 响应 (文本流):
-  data: {"messageId":"msg_1", "sender":"AI", "content":"听起来", "timestamp":...}
-  data: {"messageId":"msg_1", "sender":"AI", "content":"你很困扰", "timestamp":...}
-
-### 4.4 获取历史记录
-
+流式响应
+4.4 获取历史记录
 - 名称: 获取历史记录
 - 方法: GET
 - 路径: /chat/history/{sessionId}
 - Query 参数: limit=50
 - 响应 (JSON):
-  {
+{
   "code": 200,
   "message": "success",
   "data": {
-  "sessionId": "sess_123456",
-  "messages": [
-  {
-  "sender": "user",
-  "content": "睡不着",
-  "timestamp": "2023-10-27 16:01:00"
-  },
-  {
-  "sender": "AI",
-  "content": "试着放松...",
-  "timestamp": "2023-10-27 16:01:05"
+    "sessionId": "sess_123456",
+    "messages": [
+      {
+        "sender": "user",
+        "content": "睡不着",
+        "createTime": "2025-12-12 16:05:00"
+      },
+      {
+        "sender": "AI",
+        "content": "试着放松...",
+        "createTime": "2025-12-12 16:05:00"
+      }
+    ]
   }
-  ]
-  }
-  }
-
-### 4.5 删除会话
-
+}
+4.5 删除会话
 - 名称: 删除会话
 - 方法: DELETE
 - 路径: /chat/session/{sessionId}
 - 响应 (JSON):
-  {
+{
   "code": 200,
   "message": "success",
   "data": {
-  "success": true
+    "success": true
   }
-  }
-
+}
 ---
 
 ## 📦 5. 咨询师推荐模块 (Counselor Recommendation)
