@@ -1,170 +1,572 @@
 <template>
-  <div class="counselor-dashboard page-container">
+  <div class="counselor-dashboard">
     <div class="dashboard-header">
-      <h1 class="page-title">
-        <i class="fas fa-user-doctor"></i>
-        咨询师工作台
-      </h1>
-      <p class="page-subtitle">欢迎回来，{{ userStore.userInfo?.nickname }}</p>
+      <h1 class="page-title">咨询师工作台</h1>
+      <p class="page-subtitle">
+        欢迎回来，{{ userStore.userInfo?.nickname }} 医生
+      </p>
     </div>
 
-    <!-- 待开发提示 -->
-    <div class="dev-notice glass-panel">
-      <i class="fas fa-tools"></i>
-      <h2>功能开发中</h2>
-      <p>咨询师工作台正在开发中，敬请期待...</p>
-
-      <div class="planned-features">
-        <h3>计划功能</h3>
-        <ul>
-          <li>
-            <i class="fas fa-calendar-check"></i> 预约管理 - 查看和管理用户预约
-          </li>
-          <li><i class="fas fa-users"></i> 客户列表 - 查看服务过的用户</li>
-          <li><i class="fas fa-chart-line"></i> 数据统计 - 咨询次数、评分等</li>
-          <li><i class="fas fa-file-medical"></i> 咨询记录 - 历史咨询记录</li>
-          <li>
-            <i class="fas fa-user-edit"></i> 资质管理 - 上传和管理职业资质
-          </li>
-          <li><i class="fas fa-bell"></i> 消息通知 - 预约提醒、用户消息</li>
-        </ul>
+    <div class="stats-grid">
+      <div class="stat-card glass-card">
+        <div class="stat-icon blue">
+          <el-icon><Calendar /></el-icon>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value">{{ stats.todayAppointments }}</div>
+          <div class="stat-label">今日预约</div>
+        </div>
+      </div>
+      <div class="stat-card glass-card">
+        <div class="stat-icon orange">
+          <el-icon><Bell /></el-icon>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value">{{ stats.pendingCount }}</div>
+          <div class="stat-label">待确认预约</div>
+        </div>
+      </div>
+      <div class="stat-card glass-card">
+        <div class="stat-icon green">
+          <el-icon><Check /></el-icon>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value">{{ stats.monthlyTotal }}</div>
+          <div class="stat-label">本月完成</div>
+        </div>
+      </div>
+      <div class="stat-card glass-card">
+        <div class="stat-icon purple">
+          <el-icon><Star /></el-icon>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value">{{ stats.currentRating }}</div>
+          <div class="stat-label">当前评分</div>
+        </div>
       </div>
     </div>
 
-    <!-- 快速操作 -->
-    <div class="quick-actions">
-      <button class="btn-secondary" @click="router.push('/profile')">
-        <i class="fas fa-user-cog"></i>
-        个人设置
-      </button>
-      <button class="btn-secondary" @click="handleLogout">
-        <i class="fas fa-sign-out-alt"></i>
-        退出登录
-      </button>
+    <div class="main-content-grid">
+      <div class="appointments-section glass-card">
+        <div class="section-header">
+          <h3 class="section-title">
+            <el-icon><List /></el-icon> 预约管理
+          </h3>
+          <el-tabs v-model="activeTab" @tab-change="handleTabChange" class="custom-tabs">
+            <el-tab-pane label="待确认" name="PENDING"></el-tab-pane>
+            <el-tab-pane label="已确认" name="CONFIRMED"></el-tab-pane>
+            <el-tab-pane label="已完成" name="COMPLETED"></el-tab-pane>
+          </el-tabs>
+        </div>
+
+        <div class="table-container">
+          <el-table
+            :data="appointmentList"
+            v-loading="loading"
+            style="width: 100%"
+            empty-text="暂无该状态的预约"
+            :header-cell-style="{ background: 'transparent', color: '#6b7280' }"
+            :cell-style="{ background: 'transparent' }"
+          >
+            <el-table-column prop="startTime" label="预约时间" width="180">
+              <template #default="scope">
+                <span class="time-text">{{ formatDateTime(scope.row.startTime) }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column label="咨询者" width="160">
+              <template #default="scope">
+                <div class="user-info">
+                  <el-avatar :size="32" :src="scope.row.targetAvatar || ''" class="user-avatar">
+                    {{ scope.row.targetName?.charAt(0) }}
+                  </el-avatar>
+                  <span class="user-name">{{ scope.row.targetName || '匿名用户' }}</span>
+                </div>
+              </template>
+            </el-table-column>
+            <el-table-column label="状态" width="100">
+              <template #default="scope">
+                <el-tag :type="getStatusType(scope.row.status)" effect="light" round>
+                  {{ getStatusText(scope.row.status) }}
+                </el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column label="操作">
+              <template #default="scope">
+                <el-button link type="primary" size="small" @click="viewDetail(scope.row)">查看详情</el-button>
+                <el-popconfirm
+                  v-if="scope.row.status === 'PENDING'"
+                  title="确定要接受这个预约吗？"
+                  @confirm="handleConfirm(scope.row.id)"
+                >
+                  <template #reference>
+                    <el-button link type="success" size="small">确认接单</el-button>
+                  </template>
+                </el-popconfirm>
+              </template>
+            </el-table-column>
+          </el-table>
+        </div>
+
+        <div class="pagination-wrapper">
+          <el-pagination
+            layout="prev, pager, next"
+            :total="total"
+            :page-size="pageSize"
+            @current-change="handlePageChange"
+            background
+          />
+        </div>
+      </div>
+
+      <div class="schedule-section glass-card">
+        <div class="section-header">
+          <h3 class="section-title">
+            <el-icon><Clock /></el-icon> 排班设置
+          </h3>
+        </div>
+        <p class="schedule-desc">设置您的工作时间，用户将在这些时段看到您的空闲状态。</p>
+
+        <el-form :model="scheduleForm" label-position="top" class="schedule-form">
+          <el-form-item label="工作日选择">
+            <el-checkbox-group v-model="scheduleForm.workDays" class="days-group">
+              <el-checkbox-button v-for="day in 7" :key="day" :label="day">
+                {{ ['周一','周二','周三','周四','周五','周六','周日'][day-1] }}
+              </el-checkbox-button>
+            </el-checkbox-group>
+          </el-form-item>
+
+          <el-form-item label="每日工作时段">
+            <div v-for="(range, index) in scheduleForm.workHours" :key="index" class="time-range-row">
+              <el-time-select
+                v-model="range.start"
+                start="08:00"
+                step="01:00"
+                end="22:00"
+                placeholder="开始"
+                class="time-select"
+                :clearable="false"
+              />
+              <span class="separator">至</span>
+              <el-time-select
+                v-model="range.end"
+                start="09:00"
+                step="01:00"
+                end="23:00"
+                :min-time="range.start"
+                placeholder="结束"
+                class="time-select"
+                :clearable="false"
+              />
+            </div>
+          </el-form-item>
+
+          <el-button type="primary" class="save-btn" @click="saveSchedule" :loading="scheduleLoading">
+            保存排班设置
+          </el-button>
+        </el-form>
+      </div>
     </div>
+
+    <el-dialog v-model="detailVisible" title="预约详情" width="500px" class="custom-dialog" align-center>
+      <div v-if="currentAppointment" class="detail-content">
+        <div class="detail-item">
+          <span class="label">咨询者</span>
+          <span class="value">{{ currentAppointment.targetName }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">预约时间</span>
+          <span class="value">{{ formatDateTime(currentAppointment.startTime) }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">当前状态</span>
+          <el-tag :type="getStatusType(currentAppointment.status)" size="small">
+            {{ getStatusText(currentAppointment.status) }}
+          </el-tag>
+        </div>
+        <div class="detail-note">
+          <span class="label">用户备注</span>
+          <div class="note-box">
+            {{ currentAppointment.userNote || '无备注' }}
+          </div>
+        </div>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { useRouter } from "vue-router";
-import { useUserStore } from "@/stores/user";
-import { ElMessage, ElMessageBox } from "element-plus";
+import { ref, reactive, onMounted } from 'vue'
+import { useUserStore } from '@/stores/user'
+import { getMyAppointments, confirmAppointment, setSchedule } from '@/api/counselorAppointment'
+import { ElMessage } from 'element-plus'
+import { Calendar, Bell, Check, Star, List, Clock } from '@element-plus/icons-vue'
 
-const router = useRouter();
-const userStore = useUserStore();
+const userStore = useUserStore()
+const loading = ref(false)
+const scheduleLoading = ref(false)
 
-const handleLogout = async () => {
+// 统计数据
+const stats = reactive({
+  todayAppointments: 0,
+  pendingCount: 0,
+  monthlyTotal: 0,
+  currentRating: 5.0
+})
+
+const activeTab = ref('PENDING')
+const appointmentList = ref<any[]>([])
+const total = ref(0)
+const pageSize = 10
+const currentPage = ref(1)
+
+const detailVisible = ref(false)
+const currentAppointment = ref<any>(null)
+
+const scheduleForm = reactive({
+  workDays: [] as number[],
+  workHours: [{ start: '09:00', end: '18:00' }]
+})
+
+onMounted(async () => {
+  await loadStats()
+  await loadAppointments()
+})
+
+const loadStats = async () => {
+  // 模拟数据或调用接口
+}
+
+const loadAppointments = async () => {
+  loading.value = true
   try {
-    await ElMessageBox.confirm("确定要退出登录吗？", "提示", {
-      confirmButtonText: "确定",
-      cancelButtonText: "取消",
-      type: "warning",
-    });
-
-    userStore.logout();
-    ElMessage.success("已退出登录");
-    router.push("/login");
-  } catch {
-    // 用户取消
+    const res = await getMyAppointments({
+      status: activeTab.value,
+      page: currentPage.value,
+      pageSize: pageSize
+    })
+    const data = res.data as any
+    appointmentList.value = data.list
+    total.value = data.total
+    if (activeTab.value === 'PENDING') {
+      stats.pendingCount = data.total
+    }
+  } catch (error) {
+    console.error('加载预约失败', error)
+  } finally {
+    loading.value = false
   }
-};
+}
+
+const handleTabChange = () => {
+  currentPage.value = 1
+  loadAppointments()
+}
+
+const handlePageChange = (page: number) => {
+  currentPage.value = page
+  loadAppointments()
+}
+
+const handleConfirm = async (id: number) => {
+  try {
+    await confirmAppointment(id)
+    ElMessage.success('预约已确认')
+    loadAppointments()
+    if (stats.pendingCount > 0) stats.pendingCount--
+  } catch (error) {
+    ElMessage.error('操作失败')
+  }
+}
+
+const viewDetail = (row: any) => {
+  currentAppointment.value = row
+  detailVisible.value = true
+}
+
+const saveSchedule = async () => {
+  if (scheduleForm.workDays.length === 0) {
+    ElMessage.warning('请至少选择一个工作日')
+    return
+  }
+  scheduleLoading.value = true
+  try {
+    await setSchedule({
+      workDays: scheduleForm.workDays,
+      workHours: scheduleForm.workHours
+    })
+    ElMessage.success('排班设置成功！')
+  } catch (error) {
+    ElMessage.error('保存失败')
+  } finally {
+    scheduleLoading.value = false
+  }
+}
+
+const formatDateTime = (str: string) => {
+  if(!str) return ''
+  return new Date(str).toLocaleString('zh-CN', {month: '2-digit', day: '2-digit', hour:'2-digit', minute:'2-digit'})
+}
+
+const getStatusType = (status: string) => {
+  const map: any = { PENDING: 'warning', CONFIRMED: 'primary', COMPLETED: 'success', CANCELLED: 'info' }
+  return map[status] || 'info'
+}
+
+const getStatusText = (status: string) => {
+  const map: any = { PENDING: '待确认', CONFIRMED: '已确认', COMPLETED: '已完成', CANCELLED: '已取消' }
+  return map[status] || status
+}
 </script>
 
 <style scoped>
+/* 页面基础 */
 .counselor-dashboard {
-  min-height: 100vh;
-  padding: var(--spacing-2xl);
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px;
 }
 
 .dashboard-header {
-  margin-bottom: var(--spacing-2xl);
-  text-align: center;
+  margin-bottom: 32px;
 }
 
-.dashboard-header .page-title {
-  color: var(--ease-accent);
-  margin-bottom: var(--spacing-sm);
+.page-title {
+  font-size: 28px;
+  font-weight: bold;
+  color: #2c3e50;
+  margin-bottom: 8px;
 }
 
-.dashboard-header .page-title i {
-  margin-right: var(--spacing-sm);
+.page-subtitle {
+  font-size: 14px;
+  color: #6b7280;
 }
 
-.dev-notice {
-  max-width: 800px;
-  margin: 0 auto var(--spacing-xl);
-  padding: var(--spacing-2xl);
-  text-align: center;
+/* 玻璃拟态卡片通用样式 */
+.glass-card {
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(24px);
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.04);
+  transition: all 0.3s ease;
 }
 
-.dev-notice > i {
-  font-size: 4rem;
-  color: var(--ease-accent);
-  margin-bottom: var(--spacing-lg);
+.glass-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.08);
 }
 
-.dev-notice h2 {
-  font-size: var(--font-2xl);
-  color: var(--ease-dark);
-  margin-bottom: var(--spacing-md);
+/* 统计卡片网格 */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  margin-bottom: 32px;
 }
 
-.dev-notice > p {
-  font-size: var(--font-lg);
-  color: var(--gray-600);
-  margin-bottom: var(--spacing-xl);
-}
-
-.planned-features {
-  background: rgba(123, 158, 137, 0.05);
-  border-radius: var(--radius-lg);
-  padding: var(--spacing-lg);
-  margin-top: var(--spacing-xl);
-}
-
-.planned-features h3 {
-  font-size: var(--font-xl);
-  color: var(--ease-dark);
-  margin-bottom: var(--spacing-md);
-}
-
-.planned-features ul {
-  list-style: none;
-  padding: 0;
-  text-align: left;
-}
-
-.planned-features li {
-  padding: var(--spacing-sm) var(--spacing-md);
-  margin-bottom: var(--spacing-sm);
-  background: white;
-  border-radius: var(--radius-md);
-  color: var(--gray-700);
-  font-size: var(--font-base);
+.stat-card {
+  padding: 24px;
   display: flex;
   align-items: center;
-  gap: var(--spacing-md);
+  gap: 20px;
 }
 
-.planned-features li i {
-  color: var(--ease-accent);
-  font-size: var(--font-lg);
-  width: 24px;
-  text-align: center;
-}
-
-.quick-actions {
+.stat-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
   display: flex;
+  align-items: center;
   justify-content: center;
-  gap: var(--spacing-md);
-  margin-top: var(--spacing-2xl);
+  font-size: 24px;
 }
 
-.quick-actions button {
-  min-width: 150px;
+.stat-icon.blue { background: #e0f2fe; color: #0284c7; }
+.stat-icon.orange { background: #ffedd5; color: #ea580c; }
+.stat-icon.green { background: #dcfce7; color: #16a34a; }
+.stat-icon.purple { background: #f3e8ff; color: #9333ea; }
+
+.stat-info {
+  display: flex;
+  flex-direction: column;
 }
 
-.quick-actions i {
-  margin-right: var(--spacing-sm);
+.stat-value {
+  font-size: 28px;
+  font-weight: bold;
+  color: #2c3e50;
+  line-height: 1.2;
+}
+
+.stat-label {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+/* 主内容布局 */
+.main-content-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 24px;
+}
+
+.appointments-section,
+.schedule-section {
+  padding: 32px;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+  padding-bottom: 16px;
+}
+
+.section-title {
+  font-size: 18px;
+  font-weight: bold;
+  color: #2c3e50;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 表格样式优化 */
+.table-container :deep(.el-table) {
+  background-color: transparent;
+  --el-table-tr-bg-color: transparent;
+  --el-table-row-hover-bg-color: rgba(123, 158, 137, 0.1);
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.user-name {
+  font-weight: 500;
+  color: #374151;
+}
+
+.time-text {
+  font-family: monospace;
+  color: #4b5563;
+  font-weight: 500;
+}
+
+.pagination-wrapper {
+  margin-top: 24px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* 排班设置样式 */
+.schedule-desc {
+  color: #6b7280;
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+
+.days-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.days-group :deep(.el-checkbox-button__inner) {
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  padding: 8px 12px;
+  box-shadow: none;
+}
+
+.days-group :deep(.el-checkbox-button.is-checked .el-checkbox-button__inner) {
+  background-color: #7b9e89;
+  border-color: #7b9e89;
+  box-shadow: none;
+}
+
+.time-range-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.separator {
+  color: #9ca3af;
+}
+
+.time-select {
+  flex: 1;
+}
+
+.save-btn {
+  width: 100%;
+  margin-top: 24px;
+  background-color: #7b9e89;
+  border-color: #7b9e89;
+  height: 44px;
+  font-size: 16px;
+  border-radius: 12px;
+}
+
+.save-btn:hover {
+  background-color: #5f7a6a;
+  border-color: #5f7a6a;
+}
+
+/* 详情弹窗美化 */
+.detail-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.detail-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed #e5e7eb;
+}
+
+.detail-item .label {
+  color: #6b7280;
+}
+
+.detail-item .value {
+  font-weight: 500;
+  color: #111827;
+}
+
+.note-box {
+  margin-top: 8px;
+  background: #f9fafb;
+  padding: 12px;
+  border-radius: 8px;
+  color: #4b5563;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* 响应式 */
+@media (max-width: 1200px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .main-content-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

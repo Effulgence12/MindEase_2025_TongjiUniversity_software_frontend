@@ -1,169 +1,594 @@
 <template>
-  <div class="admin-dashboard page-container">
+  <div class="admin-dashboard">
     <div class="dashboard-header">
-      <h1 class="page-title">
-        <i class="fas fa-user-shield"></i>
-        管理员工作台
-      </h1>
-      <p class="page-subtitle">欢迎，{{ userStore.userInfo?.nickname }}</p>
+      <h1 class="page-title">管理员工作台</h1>
+      <p class="page-subtitle">平台运营管理中心</p>
     </div>
 
-    <!-- 待开发提示 -->
-    <div class="dev-notice glass-panel">
-      <i class="fas fa-tools"></i>
-      <h2>功能开发中</h2>
-      <p>管理员工作台正在开发中，敬请期待...</p>
+    <div class="main-card glass-card">
+      <el-tabs v-model="activeTab" class="custom-tabs">
+        
+        <el-tab-pane label="咨询师资质审核" name="audit">
+          <div class="tab-content">
+            <div class="action-bar">
+              <h3 class="section-title">
+                <el-icon class="icon"><UserFilled /></el-icon> 待审核列表
+              </h3>
+              <el-button @click="loadAuditList" :loading="auditLoading" circle plain type="primary">
+                <el-icon><Refresh /></el-icon>
+              </el-button>
+            </div>
 
-      <div class="planned-features">
-        <h3>计划功能</h3>
-        <ul>
-          <li>
-            <i class="fas fa-user-check"></i> 咨询师审核 - 审批咨询师资质申请
-          </li>
-          <li>
-            <i class="fas fa-users-cog"></i> 用户管理 - 查看和管理所有用户
-          </li>
-          <li><i class="fas fa-chart-bar"></i> 数据统计 - 平台运营数据分析</li>
-          <li>
-            <i class="fas fa-exclamation-triangle"></i> 投诉处理 -
-            处理用户投诉和反馈
-          </li>
-          <li><i class="fas fa-cog"></i> 系统设置 - 平台参数配置</li>
-          <li><i class="fas fa-file-alt"></i> 日志查看 - 系统操作日志</li>
-        </ul>
+            <el-table
+              :data="auditList"
+              v-loading="auditLoading"
+              style="width: 100%"
+              :header-cell-style="{ background: '#f9fafb', color: '#4b5563' }"
+            >
+              <el-table-column prop="realName" label="真实姓名" width="140">
+                <template #default="scope">
+                  <span class="font-medium text-gray-900">{{ scope.row.realName }}</span>
+                </template>
+              </el-table-column>
+              <el-table-column prop="username" label="用户名" width="140" />
+              <el-table-column prop="title" label="申请职称" width="200" />
+              <el-table-column prop="submitTime" label="提交时间">
+                <template #default="scope">
+                  <span class="text-gray-500">{{ formatDateTime(scope.row.submitTime) }}</span>
+                </template>
+              </el-table-column>
+              <el-table-column label="操作" fixed="right" width="240">
+                <template #default="scope">
+                  <el-button type="primary" size="small" plain @click="handleView(scope.row)">详情</el-button>
+                  <el-button type="success" size="small" plain @click="handleProcess(scope.row, 'PASS')">通过</el-button>
+                  <el-button type="danger" size="small" plain @click="openRejectDialog(scope.row)">拒绝</el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+
+            <div class="pagination-wrapper">
+              <el-pagination
+                layout="prev, pager, next"
+                :total="auditTotal"
+                @current-change="handleAuditPageChange"
+                background
+              />
+            </div>
+          </div>
+        </el-tab-pane>
+
+        <el-tab-pane label="心理量表管理" name="scale">
+          <div class="tab-content">
+            <div class="scale-toolbar">
+              <div class="select-wrapper">
+                <span class="label">当前编辑：</span>
+                <el-select v-model="currentScaleKey" placeholder="请选择量表" @change="loadScaleData" size="large" style="width: 240px">
+                  <el-option label="GAD-7 焦虑量表" value="gad-7" />
+                  <el-option label="PHQ-9 抑郁量表" value="phq-9" />
+                </el-select>
+              </div>
+              <div class="btn-group">
+                <el-button type="primary" @click="handleSaveScaleConfig" color="#7b9e89">保存配置</el-button>
+                <el-button type="success" @click="handleSaveQuestions" plain>保存题目</el-button>
+              </div>
+            </div>
+
+            <div v-if="currentScaleKey" class="scale-editor-grid">
+              <div class="config-panel">
+                <h4 class="panel-title">基础信息</h4>
+                <el-form :model="scaleConfig" label-position="top">
+                  <el-form-item label="量表标识 (Key)">
+                    <el-input v-model="scaleConfig.scaleKey" disabled class="custom-input" />
+                  </el-form-item>
+                  <el-form-item label="量表标题">
+                    <el-input v-model="scaleConfig.title" placeholder="例如：GAD-7 焦虑症筛查" class="custom-input" />
+                  </el-form-item>
+                  <el-form-item label="描述说明">
+                    <el-input 
+                      v-model="scaleConfig.description" 
+                      type="textarea" 
+                      :rows="6" 
+                      placeholder="请输入量表的引导语或说明" 
+                      class="custom-textarea" 
+                    />
+                  </el-form-item>
+                </el-form>
+              </div>
+
+              <div class="questions-panel">
+                <div class="panel-header">
+                  <h4 class="panel-title">题目列表 ({{ questions.length }})</h4>
+                  <el-button size="small" @click="addQuestion" icon="Plus" circle></el-button>
+                </div>
+                
+                <el-collapse class="custom-collapse">
+                  <el-collapse-item v-for="(q, index) in questions" :key="index" :name="index">
+                    <template #title>
+                      <div class="question-header">
+                        <span class="q-index">Q{{ index + 1 }}</span>
+                        <span class="q-text-preview">{{ q.questionText || '请输入题干...' }}</span>
+                      </div>
+                    </template>
+                    <div class="question-body">
+                      <el-form label-width="60px">
+                        <el-form-item label="题干">
+                          <el-input v-model="q.questionText" placeholder="请输入题目内容" />
+                        </el-form-item>
+                        <div class="options-list">
+                          <p class="sub-label">选项配置：</p>
+                          <div v-for="(opt, optIdx) in q.options" :key="optIdx" class="option-row">
+                            <el-input v-model="opt.label" placeholder="选项文案" size="small" />
+                            <el-input-number v-model="opt.score" :min="0" size="small" controls-position="right" style="width: 80px" />
+                          </div>
+                        </div>
+                        <div class="action-footer">
+                           <el-button type="danger" link size="small" @click="removeQuestion(index)">删除此题</el-button>
+                        </div>
+                      </el-form>
+                    </div>
+                  </el-collapse-item>
+                </el-collapse>
+              </div>
+            </div>
+            
+            <div v-else class="empty-state">
+              <el-icon class="empty-icon"><Document /></el-icon>
+              <p>请先从上方选择一个量表开始编辑</p>
+            </div>
+          </div>
+        </el-tab-pane>
+      </el-tabs>
+    </div>
+
+    <el-dialog v-model="detailVisible" title="资质审核详情" width="700px" align-center class="custom-dialog">
+      <div v-if="currentItem" class="detail-content">
+        <el-descriptions :column="2" border class="custom-desc">
+          <el-descriptions-item label="真实姓名">{{ currentItem.realName }}</el-descriptions-item>
+          <el-descriptions-item label="用户名">{{ currentItem.username }}</el-descriptions-item>
+          <el-descriptions-item label="职称">{{ currentItem.title }}</el-descriptions-item>
+          <el-descriptions-item label="从业年限">{{ currentItem.experienceYears }} 年</el-descriptions-item>
+          <el-descriptions-item label="所在地区">{{ currentItem.location }}</el-descriptions-item>
+          <el-descriptions-item label="期望价格">{{ currentItem.pricePerHour }} 元/小时</el-descriptions-item>
+        </el-descriptions>
+        
+        <div class="info-block">
+          <h4 class="block-title">个人简介</h4>
+          <div class="text-box">{{ currentItem.bio }}</div>
+        </div>
+        
+        <div class="info-block">
+           <h4 class="block-title">专长领域</h4>
+           <div class="tags-wrapper">
+             <el-tag v-for="tag in formatSpecialty(currentItem.specialty)" :key="tag" type="info" effect="plain">{{ tag }}</el-tag>
+           </div>
+        </div>
+        
+        <div class="images-grid">
+          <div class="img-box">
+            <h4 class="block-title">资格证书</h4>
+            <el-image 
+              :src="currentItem.qualificationUrl" 
+              :preview-src-list="[currentItem.qualificationUrl]" 
+              class="cert-img" 
+              fit="cover"
+            />
+          </div>
+          <div v-if="currentItem.idCardUrl" class="img-box">
+            <h4 class="block-title">身份证</h4>
+            <el-image 
+              :src="currentItem.idCardUrl" 
+              :preview-src-list="[currentItem.idCardUrl]" 
+              class="cert-img" 
+              fit="cover"
+            />
+          </div>
+        </div>
       </div>
-    </div>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="detailVisible = false">关闭</el-button>
+          <el-button type="danger" @click="openRejectDialog(currentItem)">拒绝</el-button>
+          <el-button type="success" @click="handleProcess(currentItem, 'PASS')">通过</el-button>
+        </span>
+      </template>
+    </el-dialog>
 
-    <!-- 快速操作 -->
-    <div class="quick-actions">
-      <button class="btn-secondary" @click="handleLogout">
-        <i class="fas fa-sign-out-alt"></i>
-        退出登录
-      </button>
-    </div>
+    <el-dialog v-model="rejectVisible" title="拒绝审核" width="400px" align-center>
+      <el-form>
+        <el-form-item>
+          <el-input 
+            v-model="rejectRemark" 
+            type="textarea" 
+            placeholder="请输入拒绝原因（例如：证书模糊、年限不符等）" 
+            :rows="4"
+          />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="rejectVisible = false">取消</el-button>
+        <el-button type="danger" @click="confirmReject">确认拒绝</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { useRouter } from "vue-router";
-import { useUserStore } from "@/stores/user";
-import { ElMessage, ElMessageBox } from "element-plus";
+import { ref, reactive, onMounted } from 'vue'
+import { getAuditList, processAudit, saveScaleConfig, saveScaleQuestions, getScaleDetail, type AuditItem } from '@/api/admin'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { UserFilled, Refresh, Plus, Document } from '@element-plus/icons-vue'
 
-const router = useRouter();
-const userStore = useUserStore();
+const activeTab = ref('audit')
 
-const handleLogout = async () => {
+// --- 审核模块逻辑 ---
+const auditLoading = ref(false)
+const auditList = ref<AuditItem[]>([])
+const auditTotal = ref(0)
+const auditPage = ref(1)
+const detailVisible = ref(false)
+const currentItem = ref<AuditItem | null>(null)
+const rejectVisible = ref(false)
+const rejectRemark = ref('')
+
+onMounted(() => {
+  loadAuditList()
+})
+
+const loadAuditList = async () => {
+  auditLoading.value = true
   try {
-    await ElMessageBox.confirm("确定要退出登录吗？", "提示", {
-      confirmButtonText: "确定",
-      cancelButtonText: "取消",
-      type: "warning",
-    });
-
-    userStore.logout();
-    ElMessage.success("已退出登录");
-    router.push("/login");
-  } catch {
-    // 用户取消
+    const res = await getAuditList({ page: auditPage.value, pageSize: 20 })
+    const data = res.data as any
+    auditList.value = data.list || []
+    auditTotal.value = data.total || 0
+  } catch (error) {
+    ElMessage.error('获取列表失败')
+  } finally {
+    auditLoading.value = false
   }
-};
+}
+
+const handleAuditPageChange = (page: number) => {
+  auditPage.value = page
+  loadAuditList()
+}
+
+const handleView = (row: AuditItem) => {
+  currentItem.value = row
+  detailVisible.value = true
+}
+
+const formatSpecialty = (val: string | string[] | undefined): string[] => {
+  if (!val) return []
+  if (Array.isArray(val)) return val
+  try {
+    return JSON.parse(val)
+  } catch {
+    return [val]
+  }
+}
+
+const handleProcess = async (row: AuditItem | null, action: 'PASS') => {
+  if(!row) return
+  try {
+    await ElMessageBox.confirm(`确定要通过 ${row.realName} 的审核吗？`, '提示', { type: 'warning' })
+    await processAudit({ auditId: row.auditId, action, remark: '审核通过' })
+    ElMessage.success('操作成功')
+    detailVisible.value = false
+    loadAuditList()
+  } catch {}
+}
+
+const openRejectDialog = (row: AuditItem | null) => {
+  if(!row) return
+  currentItem.value = row
+  rejectRemark.value = ''
+  rejectVisible.value = true
+}
+
+const confirmReject = async () => {
+  if (!rejectRemark.value) return ElMessage.warning('请填写原因')
+  try {
+    await processAudit({ auditId: currentItem.value!.auditId, action: 'REJECT', remark: rejectRemark.value })
+    ElMessage.success('已拒绝')
+    rejectVisible.value = false
+    detailVisible.value = false
+    loadAuditList()
+  } catch (e) { ElMessage.error('操作失败') }
+}
+
+const formatDateTime = (str: string) => {
+  if(!str) return ''
+  return new Date(str).toLocaleString('zh-CN')
+}
+
+// --- 量表管理逻辑 ---
+const currentScaleKey = ref('')
+const scaleConfig = reactive({
+  id: null,
+  scaleKey: '',
+  title: '',
+  description: '',
+  status: 'active',
+  scoringRules: [] 
+})
+const questions = ref<any[]>([])
+
+const loadScaleData = async (key: string) => {
+  try {
+    const res = await getScaleDetail(key) as any
+    const data = res.data
+    scaleConfig.scaleKey = data.scaleKey
+    scaleConfig.title = data.title
+    scaleConfig.description = data.description
+    questions.value = data.questions || []
+    
+    if(!data.scaleKey) {
+      scaleConfig.scaleKey = key
+      scaleConfig.title = ''
+      questions.value = []
+    }
+  } catch(e) {
+    scaleConfig.scaleKey = key
+    scaleConfig.title = ''
+    questions.value = []
+  }
+}
+
+const handleSaveScaleConfig = async () => {
+  try {
+    await saveScaleConfig(scaleConfig)
+    ElMessage.success('基础配置保存成功')
+  } catch(e) { ElMessage.error('保存失败') }
+}
+
+const handleSaveQuestions = async () => {
+  try {
+    await saveScaleQuestions({
+      scaleKey: scaleConfig.scaleKey,
+      questions: questions.value
+    })
+    ElMessage.success('题目保存成功')
+  } catch(e) { ElMessage.error('保存失败') }
+}
+
+const addQuestion = () => {
+  questions.value.push({
+    questionText: '',
+    sortOrder: questions.value.length + 1,
+    options: [
+      { label: '完全没有', score: 0 },
+      { label: '有几天', score: 1 },
+      { label: '一半以上天数', score: 2 },
+      { label: '几乎每天', score: 3 }
+    ]
+  })
+}
+
+const removeQuestion = (index: number) => {
+  questions.value.splice(index, 1)
+}
 </script>
 
 <style scoped>
 .admin-dashboard {
-  min-height: 100vh;
-  padding: var(--spacing-2xl);
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px;
 }
 
 .dashboard-header {
-  margin-bottom: var(--spacing-2xl);
-  text-align: center;
+  margin-bottom: 24px;
 }
 
-.dashboard-header .page-title {
-  color: var(--ease-accent);
-  margin-bottom: var(--spacing-sm);
+.page-title {
+  font-size: 28px;
+  font-weight: bold;
+  color: #2c3e50;
+  margin-bottom: 8px;
 }
 
-.dashboard-header .page-title i {
-  margin-right: var(--spacing-sm);
+.page-subtitle {
+  color: #6b7280;
 }
 
-.dev-notice {
-  max-width: 800px;
-  margin: 0 auto var(--spacing-xl);
-  padding: var(--spacing-2xl);
-  text-align: center;
+/* 玻璃卡片 */
+.glass-card {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(24px);
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+  padding: 24px;
+  min-height: 80vh;
 }
 
-.dev-notice > i {
-  font-size: 4rem;
-  color: var(--ease-accent);
-  margin-bottom: var(--spacing-lg);
+.tab-content {
+  padding: 16px;
 }
 
-.dev-notice h2 {
-  font-size: var(--font-2xl);
-  color: var(--ease-dark);
-  margin-bottom: var(--spacing-md);
+/* 审核模块 */
+.action-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
 }
 
-.dev-notice > p {
-  font-size: var(--font-lg);
-  color: var(--gray-600);
-  margin-bottom: var(--spacing-xl);
-}
-
-.planned-features {
-  background: rgba(123, 158, 137, 0.05);
-  border-radius: var(--radius-lg);
-  padding: var(--spacing-lg);
-  margin-top: var(--spacing-xl);
-}
-
-.planned-features h3 {
-  font-size: var(--font-xl);
-  color: var(--ease-dark);
-  margin-bottom: var(--spacing-md);
-}
-
-.planned-features ul {
-  list-style: none;
-  padding: 0;
-  text-align: left;
-}
-
-.planned-features li {
-  padding: var(--spacing-sm) var(--spacing-md);
-  margin-bottom: var(--spacing-sm);
-  background: white;
-  border-radius: var(--radius-md);
-  color: var(--gray-700);
-  font-size: var(--font-base);
+.section-title {
+  font-size: 18px;
+  font-weight: bold;
+  color: #2c3e50;
   display: flex;
   align-items: center;
-  gap: var(--spacing-md);
+  gap: 8px;
 }
 
-.planned-features li i {
-  color: var(--ease-accent);
-  font-size: var(--font-lg);
-  width: 24px;
-  text-align: center;
-}
-
-.quick-actions {
+.pagination-wrapper {
+  margin-top: 24px;
   display: flex;
+  justify-content: flex-end;
+}
+
+/* 量表管理模块 */
+.scale-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+}
+
+.select-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.select-wrapper .label {
+  font-weight: 500;
+  color: #374151;
+}
+
+.scale-editor-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 32px;
+}
+
+/* 配置面板 */
+.config-panel, .questions-panel {
+  background: rgba(255,255,255,0.5);
+  border-radius: 16px;
+  padding: 24px;
+  border: 1px solid rgba(255,255,255,0.6);
+}
+
+.panel-title {
+  font-size: 16px;
+  font-weight: bold;
+  color: #1f2937;
+  margin-bottom: 20px;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+/* 问题列表美化 */
+.custom-collapse {
+  border: none;
+  --el-collapse-header-bg-color: transparent;
+  --el-collapse-content-bg-color: transparent;
+}
+
+.question-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.q-index {
+  background: #7b9e89;
+  color: white;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.q-text-preview {
+  color: #4b5563;
+  font-size: 14px;
+}
+
+.question-body {
+  background: rgba(255,255,255,0.4);
+  padding: 16px;
+  border-radius: 12px;
+}
+
+.options-list {
+  background: rgba(255,255,255,0.5);
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+
+.sub-label {
+  font-size: 12px;
+  color: #9ca3af;
+  margin-bottom: 8px;
+}
+
+.option-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.action-footer {
+  text-align: right;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
-  gap: var(--spacing-md);
-  margin-top: var(--spacing-2xl);
+  height: 400px;
+  color: #9ca3af;
 }
 
-.quick-actions button {
-  min-width: 150px;
+.empty-icon {
+  font-size: 64px;
+  margin-bottom: 16px;
+  opacity: 0.5;
 }
 
-.quick-actions i {
-  margin-right: var(--spacing-sm);
+/* 详情弹窗美化 */
+.info-block {
+  margin-top: 24px;
+}
+
+.block-title {
+  font-size: 14px;
+  font-weight: bold;
+  color: #374151;
+  margin-bottom: 8px;
+}
+
+.text-box {
+  background: #f9fafb;
+  padding: 16px;
+  border-radius: 8px;
+  color: #4b5563;
+  line-height: 1.6;
+}
+
+.tags-wrapper {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.images-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.cert-img {
+  width: 100%;
+  height: 200px;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
 }
 </style>
