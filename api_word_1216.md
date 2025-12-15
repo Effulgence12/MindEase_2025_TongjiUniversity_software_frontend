@@ -565,6 +565,21 @@
     "success": true
   }
 }
+
+4.6 检测敏感词
+- 名称: 检测敏感词
+- 方法: POST
+- 路径: /chat/check-sensitive-words
+- 响应 (JSON):
+{
+  "code": 200,
+  "message": "success",
+  "data": {
+        "containsSensitiveWord": true,
+        "sensitiveWords": ["自杀"],
+        "originalText": "我今天心情很差，甚至想到了自杀"
+    }
+}
 ---
 
 ## 📦 5. 咨询师推荐模块 (Counselor Recommendation)
@@ -918,6 +933,13 @@
 - 注意: ApiFox 响应类型需设置为 Blob/File 才能预览下载。
 - 响应: (Binary File Stream)
 
+### 7.3 咨询师查看用户报告
+- 名称: 咨询师查看用户的情绪档案
+- 方法: GET
+- 路径: /report/export/{userId}
+- Query 参数: format=pdf
+- 注意: ApiFox 响应类型需设置为 Blob/File 才能预览下载。
+- 响应: (Binary File Stream)
 ---
 
 ## 📦 8. 用户个人中心 (User)

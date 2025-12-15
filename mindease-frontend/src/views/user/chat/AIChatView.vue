@@ -213,7 +213,7 @@
 <script setup lang="ts">
 import { ref, onMounted, nextTick, computed } from "vue";
 import { useRouter } from "vue-router";
-import { ElMessage } from "element-plus";
+import { ElMessage, ElMessageBox } from "element-plus";
 import {
   HomeFilled,
   Delete,
@@ -441,14 +441,55 @@ const handleSendMessage = async () => {
   const userMessage = inputMessage.value.trim();
   inputMessage.value = "";
 
-  // 添加用户消息
+  // 先把用户消息展示出来
   messages.value.push({
     sender: "user",
     content: userMessage,
     createTime: new Date().toISOString(),
   });
-
   scrollToBottom();
+
+  // 先进行敏感词检测，避免在存在严重危机表达时继续对话
+  try {
+    const checkRes = (await chatApi.checkSensitiveWords({
+      sessionId: currentSessionId.value,
+      content: userMessage,
+    })) as any;
+
+    if (checkRes?.data?.containsSensitiveWord) {
+      // 检测到敏感词：不再调用 AI，对用户进行醒目的安全提示
+      const words = checkRes.data.sensitiveWords || [];
+      const wordsText =
+        words.length > 0 ? `（检测到关键表达：${words.join("、")}）` : "";
+
+      await ElMessageBox.alert(
+        `<div style="text-align:left;line-height:1.6;">
+          <p>我们在你的内容中看到了可能涉及<strong>自伤或轻生</strong>的表达${wordsText}。</p>
+          <p>你此刻的感受一定很不容易，<strong>但你的安全比一切都重要</strong>。</p>
+          <p>建议你优先联系身边可信任的人（家人、朋友、学校老师），或尽快寻求专业帮助：</p>
+          <ul style="padding-left:1.2em;margin:0.4em 0;">
+            <li>24小时心理危机干预热线：<strong>400-161-9995</strong></li>
+            <li>如情况紧急，请立即拨打<strong>120 / 110</strong> 或就近前往医院急诊科</li>
+          </ul>
+          <p>在确保安全的前提下，你也可以继续使用 MindEase 的日记、测评和咨询师预约等功能寻求长期支持。</p>
+        </div>`,
+        "安全提示",
+        {
+          confirmButtonText: "我知道了",
+          type: "warning",
+          customClass: "safety-alert-dialog",
+          dangerouslyUseHTMLString: true,
+        }
+      );
+
+      // 终止本次 AI 回复，不修改现有消息列表（只保留用户刚才的那条话）
+      return;
+    }
+  } catch (err) {
+    console.error("敏感词检测失败:", err);
+    // 检测失败时，为避免误杀，仍继续按原逻辑调用 AI，但提示一次
+    ElMessage.warning("安全检测暂时不可用，本次对话将继续进行。");
+  }
 
   // 准备接收AI回复
   isSending.value = true;
@@ -1018,6 +1059,49 @@ const scrollToBottom = () => {
   background: var(--gray-300) !important;
   transform: none;
   box-shadow: none;
+}
+
+/* ========== 安全提示弹窗样式（敏感词检测） ========== */
+:deep(.el-message-box.safety-alert-dialog) {
+  max-width: 640px;
+  padding: 20px 28px 22px;
+  border-radius: 20px;
+  border: 1px solid rgba(248, 113, 113, 0.4); /* 柔和红色描边 */
+  background-color: #fff5f2; /* 低饱和暖橘偏红，避免刺眼 */
+}
+
+:deep(.el-message-box.safety-alert-dialog .el-message-box__header) {
+  padding-bottom: 8px;
+}
+
+:deep(.el-message-box.safety-alert-dialog .el-message-box__title) {
+  font-size: 18px;
+  font-weight: 700;
+  color: #b91c1c; /* 深红棕色文字，突出“安全提示” */
+}
+
+:deep(.el-message-box.safety-alert-dialog .el-message-box__content) {
+  font-size: 15px;
+  color: #4b5563;
+}
+
+:deep(.el-message-box.safety-alert-dialog strong) {
+  color: #b91c1c;
+}
+
+:deep(.el-message-box.safety-alert-dialog .el-message-box__btns) {
+  margin-top: 14px;
+}
+
+:deep(.el-message-box.safety-alert-dialog .el-button--primary) {
+  background-color: #f97373;
+  border-color: #f97373;
+  border-radius: 999px;
+}
+
+:deep(.el-message-box.safety-alert-dialog .el-button--primary:hover) {
+  background-color: #f05252;
+  border-color: #f05252;
 }
 
 .input-footer {
