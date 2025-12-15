@@ -1,5 +1,12 @@
 <template>
   <div class="page-container-narrow">
+    <!-- 提交日记&AI分析全局加载状态 -->
+    <LoadingSpinner
+      v-if="submitting"
+      :fullscreen="true"
+      text="正在记录你的情绪，并为你生成AI分析..."
+    />
+
     <!-- 顶部装饰条 -->
     <div class="top-decoration"></div>
 
