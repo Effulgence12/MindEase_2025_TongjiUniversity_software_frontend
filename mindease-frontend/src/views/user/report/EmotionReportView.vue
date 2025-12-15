@@ -158,7 +158,7 @@ onMounted(loadReport);
         />
         <el-button type="primary" @click="handleExport" plain>
           <el-icon><Download /></el-icon>
-          导出PDF（占位）
+          导出PDF
         </el-button>
       </div>
     </div>

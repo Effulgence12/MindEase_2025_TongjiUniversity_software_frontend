@@ -47,11 +47,13 @@
             <i class="fas fa-pen"></i>
             编辑资料
           </el-button>
-          <el-button>
-            <i class="fas fa-cog"></i>
-            账号设置
-          </el-button>
-        </div>
+          <!-- 账号设置按钮暂无实际功能，先注释避免误导 -->
+          <!--
+        <el-button>
+          <i class="fas fa-cog"></i>
+          账号设置
+        </el-button>
+        --></div>
       </div>
 
       <!-- 关键指标（仅普通用户显示） -->
@@ -213,10 +215,12 @@
             <div class="upload-actions">
               <el-upload
                 class="avatar-uploader"
-                action="#"
-                :auto-upload="false"
+                action=""
+                :auto-upload="true"
                 :show-file-list="false"
                 accept="image/jpeg,image/png,image/jpg"
+                :before-upload="handleBeforeUpload"
+                :http-request="handleAvatarUpload"
                 :on-change="handleAvatarChange"
               >
                 <el-button type="primary">
@@ -248,6 +252,7 @@
 import { ref, onMounted, computed } from "vue";
 import { useUserStore } from "@/stores/user";
 import { ElMessage, type FormInstance, type FormRules } from "element-plus";
+import request from "@/api/request";
 import {
   getDashboard,
   getNotifications,
@@ -298,6 +303,8 @@ const editForm = ref({
   nickname: "",
   avatar: "",
 });
+// 头像预览（避免把 base64 长串直接写入 avatar 字段）
+const avatarPreview = ref("");
 const saveLoading = ref(false);
 const markAllLoading = ref(false);
 
@@ -380,64 +387,62 @@ const handleMarkAllRead = async () => {
 /**
  * ========== 头像上传功能 ==========
  *
- * 【待后端实现】需要后端提供图片上传接口
- *
- * 业界标准流程：
- * 1. 用户选择图片文件（本地）
- * 2. 前端读取文件并预览
- * 3. 点击"保存修改"时，将图片上传到阿里云OSS
- * 4. 后端返回图片的URL（存储在阿里云的永久链接）
- * 5. 前端将URL保存到用户资料中
- *
- * 所需后端接口：
- * POST /common/upload
- * 请求：multipart/form-data，包含图片文件
- * 响应：{ code: 200, message: "success", data: { url: "https://oss.aliyun.com/xxx.jpg" } }
+ * 后端已提供 POST /upload（multipart/form-data）接口，返回 data=文件URL
  */
+
+// 上传前校验：类型/大小
+const handleBeforeUpload = (file: File) => {
+  const isImage =
+    file.type === "image/jpeg" ||
+    file.type === "image/png" ||
+    file.type === "image/jpg";
+  if (!isImage) {
+    ElMessage.error("仅支持 JPG/PNG 图片");
+    return false;
+  }
+  const isLt10M = file.size / 1024 / 1024 < 10;
+  if (!isLt10M) {
+    ElMessage.error("图片大小不能超过 10MB");
+    return false;
+  }
+  return true;
+};
 
 // 处理头像文件选择
 const handleAvatarChange = (file: any) => {
-  // 文件大小验证（限制2MB）
-  const isLt2M = file.size / 1024 / 1024 < 2;
-  if (!isLt2M) {
-    ElMessage.error("上传头像图片大小不能超过 2MB!");
-    return;
-  }
-
-  // 文件格式验证
-  const isJPG = file.type === "image/jpeg" || file.type === "image/png";
-  if (!isJPG) {
-    ElMessage.error("上传头像图片只能是 JPG/PNG 格式!");
-    return;
-  }
-
   // 生成本地预览URL
   const reader = new FileReader();
   reader.onload = (e) => {
-    editForm.value.avatar = e.target?.result as string;
+    avatarPreview.value = e.target?.result as string;
   };
   reader.readAsDataURL(file.raw);
+};
 
-  // ⚠️ 【预留】上传到阿里云OSS的逻辑
-  // 当后端提供 /common/upload 接口后，取消以下代码的注释：
-
-  /*
+// 自定义上传逻辑：调用后端 /upload 返回 URL
+const handleAvatarUpload = async (options: any) => {
   const formData = new FormData();
-  formData.append("file", file.raw);
-  
-  // 调用上传接口
-  uploadAvatar(formData).then((response) => {
-    // 获取阿里云OSS返回的URL
-    const ossUrl = response.data.url;
-    editForm.value.avatar = ossUrl;
-    ElMessage.success("图片上传成功");
-  }).catch((error) => {
+  formData.append("file", options.file);
+  try {
+    const res = await request.post("/upload", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+    // 兼容后端 Result 结构 {code,message,data:url}
+    const url = (res as any)?.data?.data ?? (res as any)?.data;
+    if (url) {
+      editForm.value.avatar = url;
+      avatarPreview.value = url;
+      ElMessage.success("头像上传成功");
+      options.onSuccess?.(res, options.file);
+    } else {
+      throw new Error("未返回文件地址");
+    }
+  } catch (error: any) {
     console.error("图片上传失败:", error);
-    ElMessage.error("图片上传失败，请重试");
-    // 恢复原头像
+    ElMessage.error(error?.message || "图片上传失败，请重试");
+    // 恢复为原头像
     editForm.value.avatar = userStore.userInfo?.avatar || "";
-  });
-  */
+    options.onError?.(error);
+  }
 };
 
 // 保存个人资料
@@ -510,6 +515,7 @@ onMounted(() => {
   if (userStore.userInfo) {
     editForm.value.nickname = userStore.userInfo.nickname;
     editForm.value.avatar = userStore.userInfo.avatar;
+    avatarPreview.value = userStore.userInfo.avatar;
   }
 });
 </script>
