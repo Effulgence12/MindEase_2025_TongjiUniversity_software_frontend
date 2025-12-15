@@ -191,6 +191,49 @@ a:hover {
   background: #a8a8a8;
 }
 
+/* ========== 全局：聊天安全提示弹窗（敏感词检测） ========== */
+.el-message-box.safety-alert-dialog {
+  max-width: 700px;
+  padding: 24px 32px 26px;
+  border-radius: 20px;
+  border: 1px solid rgba(248, 113, 113, 0.45); /* 柔和红色描边 */
+  background-color: #fff5f2; /* 低饱和暖橘偏红 */
+}
+
+.el-message-box.safety-alert-dialog .el-message-box__header {
+  padding-bottom: 10px;
+}
+
+.el-message-box.safety-alert-dialog .el-message-box__title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #b91c1c; /* 深红棕色“安全提示”标题 */
+}
+
+.el-message-box.safety-alert-dialog .el-message-box__content {
+  font-size: 15px;
+  color: #4b5563;
+}
+
+.el-message-box.safety-alert-dialog strong {
+  color: #b91c1c;
+}
+
+.el-message-box.safety-alert-dialog .el-message-box__btns {
+  margin-top: 16px;
+}
+
+.el-message-box.safety-alert-dialog .el-button--primary {
+  background-color: #f97373;
+  border-color: #f97373;
+  border-radius: 999px;
+}
+
+.el-message-box.safety-alert-dialog .el-button--primary:hover {
+  background-color: #f05252;
+  border-color: #f05252;
+}
+
 /* ========== 背景装饰元素 ========== */
 /* 噪点纹理覆盖层 */
 .noise-overlay {

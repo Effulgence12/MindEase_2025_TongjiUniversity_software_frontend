@@ -117,9 +117,11 @@
               <i class="far fa-clock"></i>
               {{ appointment.time }}
             </div>
+            <!-- TODO: 进入候诊室功能暂未实现，按钮先下线避免误导
             <el-button class="appointment-btn" size="large">
               进入候诊室
             </el-button>
+            -->
           </div>
 
           <el-empty v-else description="暂无预约" :image-size="80" />

@@ -139,10 +139,6 @@ onMounted(() => {
           <h3 class="feature-title">心理测评</h3>
           <p class="feature-subtitle">PHQ-9 / GAD-7</p>
         </div>
-        <div class="progress-bar">
-          <div class="progress-fill" style="width: 66%"></div>
-        </div>
-        <p class="progress-text">已完成 2/3 项测评</p>
       </div>
 
       <!-- 咨询师推荐入口 - 2列 -->
@@ -152,20 +148,18 @@ onMounted(() => {
       >
         <div class="counselor-content">
           <div class="counselor-info">
-            <el-tag type="info" size="small">最佳匹配</el-tag>
-            <h3 class="counselor-name">李明 咨询师</h3>
-            <p class="counselor-desc">CBT 疗法 • 焦虑疏导专家</p>
+            <el-tag type="info" size="small">找到专属最佳匹配</el-tag>
+            <h3 class="counselor-name">咨询师推荐</h3>
+            <p class="counselor-desc">各类疏导专家</p>
           </div>
-          <el-avatar
-            :size="80"
-            src="https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png"
-            class="counselor-avatar"
-          />
+          <!-- <el-avatar
+            
+          /> -->
         </div>
       </div>
 
       <!-- 冥想时刻 -->
-      <div class="meditation-card">
+      <div class="meditation-card" @click="router.push('/meditation')">
         <div class="meditation-icon">
           <el-icon><VideoPlay /></el-icon>
         </div>
@@ -239,6 +233,7 @@ onMounted(() => {
       </div>
 
       <!-- 推荐音乐 - 2列 -->
+      <!-- TODO: 推荐音乐模块暂时下线，后续接入真实音频资源与播放逻辑后再启用
       <div class="music-card glass-card">
         <div class="music-header">
           <h3 class="music-title">
@@ -268,6 +263,7 @@ onMounted(() => {
           </div>
         </div>
       </div>
+      -->
     </div>
   </div>
 </template>

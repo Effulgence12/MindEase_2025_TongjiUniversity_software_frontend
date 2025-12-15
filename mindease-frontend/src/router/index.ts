@@ -107,6 +107,12 @@ const router = createRouter({
           component: () => import("@/views/user/report/EmotionReportView.vue"),
           meta: { title: "情绪报告", role: "user" },
         },
+        {
+          path: "/meditation",
+          name: "Meditation",
+          component: () => import("@/views/user/meditation/MeditationView.vue"),
+          meta: { title: "冥想时刻", role: "user" },
+        },
 
         // ============ 咨询师端路由 ============
         {

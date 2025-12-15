@@ -56,6 +56,16 @@ export interface ChatDeleteVO {
   success: boolean;
 }
 
+/**
+ * 敏感词检测结果
+ * 对齐后端 SensitiveWordCheckVO
+ */
+export interface SensitiveWordCheckVO {
+  containsSensitiveWord: boolean;
+  sensitiveWords: string[];
+  originalText: string;
+}
+
 // ========== DTO类型定义 ==========
 
 /**
@@ -135,5 +145,15 @@ export const getHistory = (sessionId: string, limit: number = 50) => {
 export const deleteSession = (sessionId: string) => {
   return request.delete<ApiResponse<ChatDeleteVO>>(
     `/chat/session/${sessionId}`
+  );
+};
+
+/**
+ * 检测聊天内容中的敏感词（例如自杀/自残相关表达）
+ */
+export const checkSensitiveWords = (dto: ChatMessageSendDTO) => {
+  return request.post<ApiResponse<SensitiveWordCheckVO>>(
+    "/chat/check-sensitive-words",
+    dto
   );
 };

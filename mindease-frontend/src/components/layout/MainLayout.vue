@@ -116,7 +116,7 @@
               <div class="status-dot"></div>
               系统运行中
             </div>
-            <button class="notification-btn glass-panel">
+            <button class="notification-btn glass-panel" @click="goToNotifications">
               <i class="fas fa-bell"></i>
               <span class="notification-badge"></span>
             </button>
@@ -234,6 +234,11 @@ const greetingText = computed(() => {
     return "Good Evening";
   }
 });
+
+// 通知按钮：统一跳转到个人中心（包含通知中心面板）
+const goToNotifications = () => {
+  router.push("/profile");
+};
 
 // 用户操作处理
 const handleCommand = (command: string) => {
