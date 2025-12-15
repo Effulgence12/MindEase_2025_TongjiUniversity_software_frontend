@@ -217,15 +217,17 @@
           <div class="upload-section">
             <el-upload
               class="qualification-uploader"
-              action="#"
-              :auto-upload="false"
+              action=""
+              :auto-upload="true"
               :show-file-list="false"
               accept="image/jpeg,image/png,image/jpg"
+              :before-upload="beforeUploadImage"
               :on-change="handleQualificationChange"
+              :http-request="handleQualificationUpload"
             >
               <img
-                v-if="auditForm.qualificationUrl"
-                :src="auditForm.qualificationUrl"
+                v-if="qualificationPreview"
+                :src="qualificationPreview"
                 class="upload-preview"
               />
               <div v-else class="upload-placeholder">
@@ -235,7 +237,7 @@
             </el-upload>
             <div class="upload-tip">
               <i class="fas fa-info-circle"></i>
-              支持 JPG、PNG 格式，建议大小不超过 2MB
+              支持 JPG、PNG 格式，建议大小不超过 10MB
             </div>
 
             <!-- ⚠️ 【临时测试】直接输入图片URL（后期删除） -->
@@ -244,7 +246,7 @@
               placeholder="临时测试：直接输入图片URL"
               class="temp-url-input"
             >
-              <template #prepend>🧪 测试URL</template>
+              <template #prepend>测试URL</template>
             </el-input>
           </div>
         </el-form-item>
@@ -253,15 +255,17 @@
           <div class="upload-section">
             <el-upload
               class="idcard-uploader"
-              action="#"
-              :auto-upload="false"
+              action=""
+              :auto-upload="true"
               :show-file-list="false"
               accept="image/jpeg,image/png,image/jpg"
+              :before-upload="beforeUploadImage"
               :on-change="handleIdCardChange"
+              :http-request="handleIdCardUpload"
             >
               <img
-                v-if="auditForm.idCardUrl"
-                :src="auditForm.idCardUrl"
+                v-if="idCardPreview"
+                :src="idCardPreview"
                 class="upload-preview"
               />
               <div v-else class="upload-placeholder">
@@ -280,7 +284,7 @@
               placeholder="临时测试：直接输入图片URL（可选）"
               class="temp-url-input"
             >
-              <template #prepend>🧪 测试URL</template>
+              <template #prepend>测试URL</template>
             </el-input>
           </div>
         </el-form-item>
@@ -308,6 +312,7 @@ import { useRouter } from "vue-router";
 import { ElMessage, type FormInstance, type FormRules } from "element-plus";
 import { register } from "@/api/auth";
 import { submitAudit } from "@/api/counselor";
+import request from "@/api/request";
 import { useUserStore } from "@/stores/user";
 
 const router = useRouter();
@@ -341,6 +346,25 @@ const auditForm = reactive({
   location: "",
   pricePerHour: null as number | null,
 });
+
+// 预览（避免把 base64 直接写入提交字段）
+const qualificationPreview = ref("");
+const idCardPreview = ref("");
+
+// 上传前校验
+const beforeUploadImage = (file: File) => {
+  const validTypes = ["image/jpeg", "image/jpg", "image/png", "image/x-png"];
+  if (!validTypes.includes(file.type.toLowerCase())) {
+    ElMessage.error(`不支持的图片格式：${file.type}，请上传 JPG/PNG。`);
+    return false;
+  }
+  const isLt10M = file.size / 1024 / 1024 < 10;
+  if (!isLt10M) {
+    ElMessage.error("上传图片大小不能超过 10MB!");
+    return false;
+  }
+  return true;
+};
 
 // 专长选项示例
 const specialtyOptions = [
@@ -452,6 +476,10 @@ const handleRegister = async () => {
           tempToken.value = registerData.token;
           userStore.setToken(registerData.token);
 
+          // 初始化预览（若后端已有占位URL则展示）
+          qualificationPreview.value = auditForm.qualificationUrl || "";
+          idCardPreview.value = auditForm.idCardUrl || "";
+
           ElMessage.success("注册成功！");
           showAuditDialog.value = true;
         } else {
@@ -474,86 +502,60 @@ const handleRegister = async () => {
  * ========== 审核资质提交功能 ==========
  */
 
-// 处理资格证书上传
+// 处理资格证书上传（仅预览，实际 URL 在上传成功后写入）
 const handleQualificationChange = (file: any) => {
-  // 验证文件类型（支持多种MIME类型）
-  const validTypes = [
-    "image/jpeg",
-    "image/jpg",
-    "image/png",
-    "image/x-png", // 某些浏览器的PNG类型
-  ];
-  const isImage = validTypes.includes(file.raw.type.toLowerCase());
-  if (!isImage) {
-    ElMessage.error({
-      message: `不支持的图片格式！检测到：${file.raw.type}。请上传 JPG 或 PNG 格式。`,
-      duration: 5000,
-    });
-    return;
-  }
-
-  // 验证文件大小
-  const isLt2M = file.size / 1024 / 1024 < 2;
-  if (!isLt2M) {
-    ElMessage.error("上传图片大小不能超过 2MB!");
-    return;
-  }
-
-  // 生成本地预览URL
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    auditForm.qualificationUrl = e.target?.result as string;
-  };
-  reader.readAsDataURL(file.raw);
-
-  // ⚠️ 【预留】上传到阿里云OSS的逻辑
-  // 当后端提供 /common/upload 接口后，取消以下代码的注释：
-  /*
-  const formData = new FormData();
-  formData.append("file", file.raw);
-  
-  uploadImage(formData).then((response) => {
-    auditForm.qualificationUrl = response.data.url;
-    ElMessage.success("图片上传成功");
-  }).catch((error) => {
-    console.error("图片上传失败:", error);
-    ElMessage.error("图片上传失败，请重试");
-    auditForm.qualificationUrl = "";
-  });
-  */
+  qualificationPreview.value = URL.createObjectURL(file.raw);
 };
 
-// 处理身份证上传
-const handleIdCardChange = (file: any) => {
-  // 验证文件类型（支持多种MIME类型）
-  const validTypes = [
-    "image/jpeg",
-    "image/jpg",
-    "image/png",
-    "image/x-png", // 某些浏览器的PNG类型
-  ];
-  const isImage = validTypes.includes(file.raw.type.toLowerCase());
-  if (!isImage) {
-    ElMessage.error({
-      message: `不支持的图片格式！检测到：${file.raw.type}。请上传 JPG 或 PNG 格式。`,
-      duration: 5000,
+const handleQualificationUpload = async (options: any) => {
+  const formData = new FormData();
+  formData.append("file", options.file);
+  try {
+    const res = await request.post("/upload", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
     });
-    return;
+    const url = (res as any)?.data?.data ?? (res as any)?.data;
+    if (url) {
+      auditForm.qualificationUrl = url;
+      qualificationPreview.value = url;
+      ElMessage.success("资格证上传成功");
+      options.onSuccess?.(res, options.file);
+    } else {
+      throw new Error("未返回文件地址");
+    }
+  } catch (error: any) {
+    console.error("资格证上传失败:", error);
+    ElMessage.error(error?.message || "资格证上传失败，请重试");
+    options.onError?.(error);
   }
+};
 
-  // 验证文件大小
-  const isLt2M = file.size / 1024 / 1024 < 2;
-  if (!isLt2M) {
-    ElMessage.error("上传图片大小不能超过 2MB!");
-    return;
+// 处理身份证上传（仅预览，实际 URL 在上传成功后写入）
+const handleIdCardChange = (file: any) => {
+  idCardPreview.value = URL.createObjectURL(file.raw);
+};
+
+const handleIdCardUpload = async (options: any) => {
+  const formData = new FormData();
+  formData.append("file", options.file);
+  try {
+    const res = await request.post("/upload", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+    const url = (res as any)?.data?.data ?? (res as any)?.data;
+    if (url) {
+      auditForm.idCardUrl = url;
+      idCardPreview.value = url;
+      ElMessage.success("身份证上传成功");
+      options.onSuccess?.(res, options.file);
+    } else {
+      throw new Error("未返回文件地址");
+    }
+  } catch (error: any) {
+    console.error("身份证上传失败:", error);
+    ElMessage.error(error?.message || "身份证上传失败，请重试");
+    options.onError?.(error);
   }
-
-  // 生成本地预览URL
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    auditForm.idCardUrl = e.target?.result as string;
-  };
-  reader.readAsDataURL(file.raw);
 };
 
 // 提交审核资料
@@ -562,6 +564,16 @@ const handleSubmitAudit = async () => {
 
   await auditFormRef.value.validate(async (valid) => {
     if (valid) {
+      // 防止 base64 被提交导致字段溢出
+      if (auditForm.qualificationUrl.startsWith("data:")) {
+        ElMessage.error("资格证书正在上传或未完成上传，请先完成上传。");
+        return;
+      }
+      if (auditForm.idCardUrl && auditForm.idCardUrl.startsWith("data:")) {
+        ElMessage.error("身份证图片正在上传或未完成上传，请先完成上传。");
+        return;
+      }
+
       auditLoading.value = true;
       try {
         await submitAudit({

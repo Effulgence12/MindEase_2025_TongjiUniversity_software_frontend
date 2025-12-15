@@ -216,13 +216,22 @@ import EmptyState from "@/components/common/EmptyState.vue";
 
 const router = useRouter();
 
+// 将本地时间格式化为后端可解析的 ISO 本地时间 "YYYY-MM-DDTHH:mm:ss"
+const formatLocalDateTime = () => {
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(
+    d.getHours()
+  )}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+};
+
 // 表单数据
 const formData = ref<CreateMoodLogParams>({
   moodType: "" as MoodType,
   moodScore: 5,
   content: "",
   tags: [],
-  logDate: new Date().toISOString().slice(0, 19),
+  logDate: formatLocalDateTime(), // 使用本地时间避免 toISOString() 带来的时区偏差
 });
 const submitting = ref(false);
 
@@ -328,7 +337,7 @@ const submitDiary = async () => {
       moodScore: 5,
       content: "",
       tags: [],
-      logDate: new Date().toISOString().slice(0, 19),
+      logDate: formatLocalDateTime(),
     };
 
     // 刷新列表
