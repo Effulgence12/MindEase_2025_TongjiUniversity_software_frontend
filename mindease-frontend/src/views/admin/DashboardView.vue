@@ -96,8 +96,12 @@
                   size="large"
                   style="width: 260px"
                 >
-                  <el-option label="GAD-7 焦虑量表" value="gad-7" />
-                  <el-option label="PHQ-9 抑郁量表" value="phq-9" />
+                  <el-option
+                    v-for="item in scaleOptions"
+                    :key="item.scaleKey"
+                    :label="item.title"
+                    :value="item.scaleKey"
+                  />
                   <el-option label="+ 新建量表" value="__new" />
                 </el-select>
               </div>
@@ -134,8 +138,14 @@
                   </el-form-item>
                   <el-form-item label="封面图片">
                     <div class="cover-upload">
-                      <div class="cover-preview" v-if="scaleConfig.coverUrl">
-                        <img :src="scaleConfig.coverUrl" alt="封面" />
+                      <div
+                        class="cover-preview"
+                        v-if="coverPreview || scaleConfig.coverUrl"
+                      >
+                        <img
+                          :src="coverPreview || scaleConfig.coverUrl"
+                          alt="封面"
+                        />
                       </div>
                       <el-upload
                         class="cover-uploader"
@@ -360,6 +370,7 @@ import {
   getScaleDetail,
   type AuditItem,
 } from "@/api/admin";
+import { getScaleList, type Scale } from "@/api/assessment";
 import request from "@/api/request";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { UserFilled, Refresh, Plus, Document } from "@element-plus/icons-vue";
@@ -378,6 +389,7 @@ const rejectRemark = ref("");
 
 onMounted(() => {
   loadAuditList();
+  fetchScaleOptions();
 });
 
 const loadAuditList = async () => {
@@ -460,6 +472,7 @@ const formatDateTime = (str: string) => {
 
 // --- 量表管理逻辑 ---
 const currentScaleKey = ref("");
+const scaleOptions = ref<Scale[]>([]);
 const scaleConfig = reactive({
   id: null,
   scaleKey: "",
@@ -469,7 +482,18 @@ const scaleConfig = reactive({
   status: "active",
   scoringRules: [],
 });
+const coverPreview = ref("");
 const questions = ref<any[]>([]);
+
+const fetchScaleOptions = async () => {
+  try {
+    const res = await getScaleList();
+    const data = (res as any).data;
+    scaleOptions.value = data.scales || [];
+  } catch (e) {
+    console.error("获取量表列表失败", e);
+  }
+};
 
 const loadScaleData = async (key: string) => {
   try {
@@ -508,6 +532,8 @@ const handleSaveScaleConfig = async () => {
   try {
     await saveScaleConfig(scaleConfig);
     ElMessage.success("基础配置保存成功");
+    // 保存成功后刷新量表下拉选项，确保新建或修改后的量表可以再次被选择编辑
+    fetchScaleOptions();
   } catch (e) {
     ElMessage.error("保存失败");
   }
@@ -544,8 +570,8 @@ const removeQuestion = (index: number) => {
 
 // ============ 量表封面上传 ============
 const handleCoverChange = (file: any) => {
-  // 仅用于本地预览
-  scaleConfig.coverUrl = URL.createObjectURL(file.raw);
+  // 仅用于本地预览，不写入实际 coverUrl，避免把 blob: 地址保存到数据库
+  coverPreview.value = URL.createObjectURL(file.raw);
 };
 
 const beforeUploadImage = (file: File) => {
@@ -566,6 +592,7 @@ const handleCoverUpload = async (options: any) => {
     const url = (res as any)?.data?.data ?? (res as any)?.data;
     if (url) {
       scaleConfig.coverUrl = url;
+      coverPreview.value = url;
       ElMessage.success("封面上传成功");
       options.onSuccess?.(res, options.file);
     } else {
@@ -594,6 +621,8 @@ const handleCreateNewScale = async () => {
   try {
     await saveScaleConfig(scaleConfig);
     ElMessage.success("新量表已创建，可继续编辑后保存");
+    // 新建成功后刷新量表列表
+    fetchScaleOptions();
   } catch (e) {
     ElMessage.error("新建量表失败");
   }

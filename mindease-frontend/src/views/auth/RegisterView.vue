@@ -612,7 +612,7 @@ const handleSubmitAudit = async () => {
 // 跳过审核（稍后提交）
 const handleSkipAudit = () => {
   ElMessage.warning({
-    message: "请记得在2小时内登录并提交资质证明，否则Token将过期！",
+    message: "请尽快登录并提交资质证明！",
     duration: 5000,
   });
   showAuditDialog.value = false;
