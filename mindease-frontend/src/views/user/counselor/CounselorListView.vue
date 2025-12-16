@@ -456,6 +456,15 @@ onMounted(() => {
                     >
                   </div>
                 </div>
+                <div class="info-item">
+                  <el-icon><Location /></el-icon>
+                  <div>
+                    <span class="label">咨询地点</span>
+                    <span class="value"
+                      >{{ selectedCounselor.location || "线上咨询" }}</span
+                    >
+                  </div>
+                </div>
                 <div class="info-item specialty-item">
                   <p class="label">擅长领域</p>
                   <div class="specialty-tags">
