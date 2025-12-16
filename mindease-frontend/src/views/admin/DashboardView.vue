@@ -496,26 +496,39 @@ const fetchScaleOptions = async () => {
 };
 
 const loadScaleData = async (key: string) => {
-  try {
-    const res = (await getScaleDetail(key)) as any;
-    const data = res.data;
-    scaleConfig.scaleKey = data.scaleKey;
-    scaleConfig.title = data.title;
-    scaleConfig.coverUrl = data.coverUrl || "";
-    scaleConfig.description = data.description;
-    questions.value = data.questions || [];
+  // 1. 先清空数据，防止显示上一次的残留
+  scaleConfig.scaleKey = key
+  scaleConfig.title = ''
+  scaleConfig.description = ''
+  questions.value = []
 
-    if (!data.scaleKey) {
-      scaleConfig.scaleKey = key;
-      scaleConfig.title = "";
-      scaleConfig.coverUrl = "";
-      questions.value = [];
+  try {
+    // 2. 调用详情接口 (复用已有的 /assessment/scale/{key} 接口)
+    const res = await getScaleDetail(key) as any
+    const data = res.data
+
+    // 3. 回显基础信息
+    scaleConfig.title = data.title || ''
+    scaleConfig.description = data.description || ''
+    // 这一点很重要：保存ID，这样后端保存时知道是更新而不是新建
+    scaleConfig.id = data.id || null 
+
+    // 4. 回显题目列表
+    if (data.questions && Array.isArray(data.questions)) {
+      questions.value = data.questions.map((q: any) => ({
+        id: q.id, // 带上题目ID
+        questionText: q.questionText || q.text, // 兼容字段名
+        sortOrder: q.sortOrder,
+        options: q.options || [] // 带上选项
+      }))
+    } else {
+      questions.value = []
     }
-  } catch (e) {
-    scaleConfig.scaleKey = key;
-    scaleConfig.title = "";
-    scaleConfig.coverUrl = "";
-    questions.value = [];
+  } catch (error) {
+    console.error('加载量表详情失败或量表不存在:', error)
+    // 如果接口报错（说明还没创建该量表），则保持只有 Key，让管理员新建
+    scaleConfig.scaleKey = key
+    questions.value = []
   }
 };
 
