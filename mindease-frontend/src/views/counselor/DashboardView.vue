@@ -167,11 +167,11 @@
       </div>
     </div>
 
-    <el-dialog v-model="detailVisible" title="预约详情" width="500px" class="custom-dialog" align-center>
+    <el-dialog v-model="detailVisible" title="预约详情" width="520px" class="custom-dialog" align-center>
       <div v-if="currentAppointment" class="detail-content">
         <div class="detail-item">
           <span class="label">咨询者</span>
-          <span class="value">{{ currentAppointment.targetName }}</span>
+          <span class="value">{{ currentAppointment.targetName || '未知用户' }}</span>
         </div>
         <div class="detail-item">
           <span class="label">预约时间</span>
@@ -189,6 +189,17 @@
             {{ currentAppointment.userNote || '无备注' }}
           </div>
         </div>
+        <div class="detail-actions">
+          <el-button
+            type="primary"
+            plain
+            size="small"
+            :disabled="!currentAppointment.userId"
+            @click="handleExportUserReport"
+          >
+            导出近期情绪报告
+          </el-button>
+        </div>
       </div>
     </el-dialog>
   </div>
@@ -197,7 +208,8 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { useUserStore } from '@/stores/user'
-import { getMyAppointments, confirmAppointment, setSchedule } from '@/api/counselorAppointment'
+import { getMyAppointments, confirmAppointment, setSchedule, getAppointmentDetail } from '@/api/counselorAppointment'
+import { exportUserEmotionReport } from '@/api/report'
 import { ElMessage } from 'element-plus'
 import { Calendar, Bell, Check, Star, List, Clock } from '@element-plus/icons-vue'
 
@@ -278,9 +290,17 @@ const handleConfirm = async (id: number) => {
   }
 }
 
-const viewDetail = (row: any) => {
-  currentAppointment.value = row
-  detailVisible.value = true
+const viewDetail = async (row: any) => {
+  try {
+    // 调用详情接口获取完整信息（包括用户备注），并保留列表中的基础信息
+    const res = await getAppointmentDetail(row.id)
+    const detail = (res as any).data || {}
+    currentAppointment.value = { ...row, ...detail }
+    detailVisible.value = true
+  } catch (error) {
+    console.error('加载预约详情失败', error)
+    ElMessage.error('加载详情失败')
+  }
 }
 
 const saveSchedule = async () => {
@@ -299,6 +319,30 @@ const saveSchedule = async () => {
     ElMessage.error('保存失败')
   } finally {
     scheduleLoading.value = false
+  }
+}
+
+const handleExportUserReport = async () => {
+  if (!currentAppointment.value || !currentAppointment.value.userId) {
+    ElMessage.warning('暂时无法获取该用户ID，无法导出情绪报告')
+    return
+  }
+
+  try {
+    const res = await exportUserEmotionReport(currentAppointment.value.userId, 'pdf')
+    if (res && res.data) {
+      const blob = res.data as Blob
+      const url = window.URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = 'user_emotion_report.pdf'
+      a.click()
+      window.URL.revokeObjectURL(url)
+      ElMessage.success('情绪报告导出成功')
+    }
+  } catch (error: any) {
+    console.error('导出情绪报告失败', error)
+    ElMessage.error(error?.message || '情绪报告导出失败')
   }
 }
 

@@ -76,3 +76,22 @@ export const exportEmotionReport = async (format: "pdf" = "pdf") => {
   });
   return res;
 };
+
+/**
+ * 咨询师导出指定用户的情绪报告 PDF
+ */
+export const exportUserEmotionReport = async (
+  userId: number,
+  format: "pdf" = "pdf"
+) => {
+  if (USE_MOCK) {
+    return { code: 200, message: "mock export ok", data: null };
+  }
+  const token = localStorage.getItem("token") || "";
+  const res = await axios.get(`${BASE_URL}/report/export/${userId}`, {
+    params: { format },
+    responseType: "blob",
+    headers: token ? { token } : {},
+  });
+  return res;
+};
