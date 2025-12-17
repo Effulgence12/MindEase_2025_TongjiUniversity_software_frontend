@@ -596,36 +596,60 @@ const fetchScaleOptions = async () => {
 };
 
 const loadScaleData = async (key: string) => {
+  // 1) 先清空数据，防止显示上一次的残留
+  scaleConfig.id = null;
+  scaleConfig.scaleKey = key;
+  scaleConfig.title = "";
+  scaleConfig.coverUrl = "";
+  scaleConfig.description = "";
+  scaleConfig.scoringRules = [];
+  questions.value = [];
+
   try {
+    // 2) 调用详情接口 (复用已有的 /assessment/scale/{key} 接口)
     const res = (await getScaleDetail(key)) as any;
-    const data = res.data;
-    scaleConfig.scaleKey = data.scaleKey;
-    scaleConfig.title = data.title;
+    const data = res.data || {};
+
+    // 3) 回显基础信息
+    scaleConfig.scaleKey = data.scaleKey || key;
+    scaleConfig.title = data.title || "";
     scaleConfig.coverUrl = data.coverUrl || "";
-    scaleConfig.description = data.description;
-    questions.value = data.questions || [];
-    // 后端暂未返回评分规则字段，如将来接口补充 data.scoringRules 则优先使用
+    scaleConfig.description = data.description || "";
+    // 保存ID，这样后端保存时知道是更新而不是新建
+    scaleConfig.id = data.id ?? null;
+
+    // 4) 回显题目列表（兼容字段名，带上题目/选项信息，供“题目显示/编辑”使用）
+    if (Array.isArray(data.questions)) {
+      questions.value = data.questions.map((q: any) => ({
+        id: q.id,
+        questionText: q.questionText || q.text,
+        sortOrder: q.sortOrder,
+        options: q.options || [],
+      }));
+    } else {
+      questions.value = [];
+    }
+
+    // 5) 回显评分规则（供“量表规则设置”使用）
+    // 后端若返回 scoringRules 则优先使用；否则按量表Key套用默认规则（如 GAD-7）
     if (Array.isArray(data.scoringRules) && data.scoringRules.length) {
       scaleConfig.scoringRules = data.scoringRules;
     } else if (DEFAULT_SCORING_RULES[key]) {
-      // 否则：根据量表Key使用默认规则（例如GAD-7），避免每次手动录入
+      // 深拷贝，避免直接引用默认对象导致编辑污染
       scaleConfig.scoringRules = JSON.parse(
         JSON.stringify(DEFAULT_SCORING_RULES[key])
       );
     } else {
       scaleConfig.scoringRules = [];
     }
-
-    if (!data.scaleKey) {
-      scaleConfig.scaleKey = key;
-      scaleConfig.title = "";
-      scaleConfig.coverUrl = "";
-      questions.value = [];
-    }
-  } catch (e) {
+  } catch (error) {
+    console.error("加载量表详情失败或量表不存在:", error);
+    // 如果接口报错（可能还没创建该量表），则保留 key，让管理员可继续新建/编辑
+    scaleConfig.id = null;
     scaleConfig.scaleKey = key;
     scaleConfig.title = "";
     scaleConfig.coverUrl = "";
+    scaleConfig.description = "";
     scaleConfig.scoringRules = [];
     questions.value = [];
   }
