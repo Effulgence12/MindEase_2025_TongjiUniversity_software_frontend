@@ -173,6 +173,76 @@
                       class="custom-textarea"
                     />
                   </el-form-item>
+
+                  <el-divider content-position="left"
+                    >评分规则设置（根据总分给出结果）</el-divider
+                  >
+                  <div class="scoring-panel">
+                    <div class="scoring-header">
+                      <span class="scoring-col">分数下限</span>
+                      <span class="scoring-col">分数上限</span>
+                      <span class="scoring-col">结果等级</span>
+                      <span class="scoring-col flex-1">解释说明</span>
+                      <el-button
+                        type="primary"
+                        text
+                        size="small"
+                        @click="addScoringRule"
+                      >
+                        + 新增规则
+                      </el-button>
+                    </div>
+                    <div
+                      v-if="!scaleConfig.scoringRules.length"
+                      class="scoring-empty"
+                    >
+                      当前暂无评分规则，请点击「新增规则」按接口文档配置
+                      <span class="hint"
+                        >例如：0-4分「没有焦虑」、5-9分「轻度焦虑」等。</span
+                      >
+                    </div>
+                    <div
+                      v-for="(rule, idx) in scaleConfig.scoringRules"
+                      :key="idx"
+                      class="scoring-row"
+                    >
+                      <el-input-number
+                        v-model="rule.min"
+                        :min="0"
+                        :max="999"
+                        controls-position="right"
+                        size="small"
+                      />
+                      <span class="dash">-</span>
+                      <el-input-number
+                        v-model="rule.max"
+                        :min="0"
+                        :max="999"
+                        controls-position="right"
+                        size="small"
+                      />
+                      <el-input
+                        v-model="rule.level"
+                        placeholder="如：轻度焦虑"
+                        size="small"
+                        class="scoring-level-input"
+                      />
+                      <el-input
+                        v-model="rule.desc"
+                        placeholder="用于展示给用户的文字说明"
+                        size="small"
+                        type="textarea"
+                        :rows="2"
+                      />
+                      <el-button
+                        type="danger"
+                        text
+                        size="small"
+                        @click="removeScoringRule(idx)"
+                        >删除</el-button
+                      >
+                    </div>
+                  </div>
                 </el-form>
               </div>
 
@@ -473,7 +543,37 @@ const formatDateTime = (str: string) => {
 // --- 量表管理逻辑 ---
 const currentScaleKey = ref("");
 const scaleOptions = ref<Scale[]>([]);
-const scaleConfig = reactive({
+
+interface ScoringRule {
+  min: number;
+  max: number;
+  level: string;
+  desc: string;
+}
+
+const DEFAULT_SCORING_RULES: Record<string, ScoringRule[]> = {
+  "gad-7": [
+    {
+      min: 0,
+      max: 4,
+      level: "没有焦虑",
+      desc: "您的情绪状态良好，请继续保持。",
+    },
+    { min: 5, max: 9, level: "轻度焦虑", desc: "建议适当进行放松训练。" },
+    { min: 10, max: 14, level: "中度焦虑", desc: "建议寻求心理咨询师帮助。" },
+    { min: 15, max: 21, level: "重度焦虑", desc: "强烈建议前往医院就诊。" },
+  ],
+};
+
+const scaleConfig = reactive<{
+  id: number | null;
+  scaleKey: string;
+  title: string;
+  coverUrl: string;
+  description: string;
+  status: string;
+  scoringRules: ScoringRule[];
+}>({
   id: null,
   scaleKey: "",
   title: "",
@@ -496,39 +596,62 @@ const fetchScaleOptions = async () => {
 };
 
 const loadScaleData = async (key: string) => {
-  // 1. 先清空数据，防止显示上一次的残留
-  scaleConfig.scaleKey = key
-  scaleConfig.title = ''
-  scaleConfig.description = ''
-  questions.value = []
+  // 1) 先清空数据，防止显示上一次的残留
+  scaleConfig.id = null;
+  scaleConfig.scaleKey = key;
+  scaleConfig.title = "";
+  scaleConfig.coverUrl = "";
+  scaleConfig.description = "";
+  scaleConfig.scoringRules = [];
+  questions.value = [];
 
   try {
-    // 2. 调用详情接口 (复用已有的 /assessment/scale/{key} 接口)
-    const res = await getScaleDetail(key) as any
-    const data = res.data
+    // 2) 调用详情接口 (复用已有的 /assessment/scale/{key} 接口)
+    const res = (await getScaleDetail(key)) as any;
+    const data = res.data || {};
 
-    // 3. 回显基础信息
-    scaleConfig.title = data.title || ''
-    scaleConfig.description = data.description || ''
-    // 这一点很重要：保存ID，这样后端保存时知道是更新而不是新建
-    scaleConfig.id = data.id || null 
+    // 3) 回显基础信息
+    scaleConfig.scaleKey = data.scaleKey || key;
+    scaleConfig.title = data.title || "";
+    scaleConfig.coverUrl = data.coverUrl || "";
+    scaleConfig.description = data.description || "";
+    // 保存ID，这样后端保存时知道是更新而不是新建
+    scaleConfig.id = data.id ?? null;
 
-    // 4. 回显题目列表
-    if (data.questions && Array.isArray(data.questions)) {
+    // 4) 回显题目列表（兼容字段名，带上题目/选项信息，供“题目显示/编辑”使用）
+    if (Array.isArray(data.questions)) {
       questions.value = data.questions.map((q: any) => ({
-        id: q.id, // 带上题目ID
-        questionText: q.questionText || q.text, // 兼容字段名
+        id: q.id,
+        questionText: q.questionText || q.text,
         sortOrder: q.sortOrder,
-        options: q.options || [] // 带上选项
-      }))
+        options: q.options || [],
+      }));
     } else {
-      questions.value = []
+      questions.value = [];
+    }
+
+    // 5) 回显评分规则（供“量表规则设置”使用）
+    // 后端若返回 scoringRules 则优先使用；否则按量表Key套用默认规则（如 GAD-7）
+    if (Array.isArray(data.scoringRules) && data.scoringRules.length) {
+      scaleConfig.scoringRules = data.scoringRules;
+    } else if (DEFAULT_SCORING_RULES[key]) {
+      // 深拷贝，避免直接引用默认对象导致编辑污染
+      scaleConfig.scoringRules = JSON.parse(
+        JSON.stringify(DEFAULT_SCORING_RULES[key])
+      );
+    } else {
+      scaleConfig.scoringRules = [];
     }
   } catch (error) {
-    console.error('加载量表详情失败或量表不存在:', error)
-    // 如果接口报错（说明还没创建该量表），则保持只有 Key，让管理员新建
-    scaleConfig.scaleKey = key
-    questions.value = []
+    console.error("加载量表详情失败或量表不存在:", error);
+    // 如果接口报错（可能还没创建该量表），则保留 key，让管理员可继续新建/编辑
+    scaleConfig.id = null;
+    scaleConfig.scaleKey = key;
+    scaleConfig.title = "";
+    scaleConfig.coverUrl = "";
+    scaleConfig.description = "";
+    scaleConfig.scoringRules = [];
+    questions.value = [];
   }
 };
 
@@ -639,6 +762,20 @@ const handleCreateNewScale = async () => {
   } catch (e) {
     ElMessage.error("新建量表失败");
   }
+};
+
+// ============ 评分规则管理 ============
+const addScoringRule = () => {
+  scaleConfig.scoringRules.push({
+    min: 0,
+    max: 0,
+    level: "",
+    desc: "",
+  });
+};
+
+const removeScoringRule = (index: number) => {
+  scaleConfig.scoringRules.splice(index, 1);
 };
 </script>
 
@@ -767,6 +904,65 @@ const handleCreateNewScale = async () => {
   margin-top: 8px;
   color: #6b7280;
   font-size: 12px;
+}
+
+.scoring-panel {
+  margin-top: 8px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px dashed rgba(148, 163, 184, 0.6);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.scoring-header {
+  display: grid;
+  grid-template-columns: 110px 110px 150px 1fr auto;
+  align-items: center;
+  font-size: 12px;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.scoring-col {
+  padding: 0 4px;
+  white-space: nowrap; /* 防止表头文字被挤成竖排，保持与其他标签一致 */
+}
+
+.scoring-empty {
+  font-size: 12px;
+  color: #9ca3af;
+  padding: 6px 4px 2px;
+}
+
+.scoring-empty .hint {
+  margin-left: 4px;
+}
+
+.scoring-row {
+  display: grid;
+  grid-template-columns: 110px 16px 110px 150px 1fr auto;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.scoring-row .el-input-number {
+  width: 100%;
+}
+
+.scoring-level-input {
+  width: 100%;
+}
+
+.scoring-row .el-textarea {
+  width: 100%;
+}
+
+.scoring-row .dash {
+  text-align: center;
+  color: #9ca3af;
 }
 
 .panel-title {
