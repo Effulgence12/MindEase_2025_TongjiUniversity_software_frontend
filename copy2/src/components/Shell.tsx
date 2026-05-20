@@ -17,6 +17,21 @@ const titles: Record<string, string> = {
   "/admin/dashboard": "管理控制台"
 };
 
+const icons: Record<string, string> = {
+  "/home": "fa-solid fa-house-chimney",
+  "/mood-diary": "fa-solid fa-book-journal-whills",
+  "/ai-chat": "fa-solid fa-robot",
+  "/assessment": "fa-solid fa-brain",
+  "/counselor-list": "fa-solid fa-user-doctor",
+  "/my-appointments": "fa-solid fa-calendar-check",
+  "/emotion-report": "fa-solid fa-chart-line",
+  "/meditation": "fa-solid fa-om",
+  "/profile": "fa-solid fa-user-astronaut",
+  "/counselor/dashboard": "fa-solid fa-stethoscope",
+  "/counselor/audit-pending": "fa-solid fa-file-signature",
+  "/admin/dashboard": "fa-solid fa-server"
+};
+
 export function Shell() {
   const session = useSession();
   const location = useLocation();
@@ -67,7 +82,12 @@ export function Shell() {
       <aside className="rail">
         <button className="logo" onClick={() => navigate(homeForUser(session.user?.role, session.user?.status))}>ME</button>
         <nav className="nav-list">
-          {links.map((link) => <NavLink key={link.to} to={link.to}>{link.label}</NavLink>)}
+          {links.map((link) => (
+            <NavLink key={link.to} to={link.to}>
+              <i className={icons[link.to] || "fa-solid fa-star"} style={{ marginRight: '8px' }}></i>
+              {link.label}
+            </NavLink>
+          ))}
         </nav>
         <div className="operator-card">
           <div className="mini-profile">
@@ -77,16 +97,16 @@ export function Shell() {
               <span>{session.user?.role || "user"}</span>
             </div>
           </div>
-          <button className="ghost" onClick={logout}>退出</button>
+          <button className="ghost" onClick={logout}><i className="fa-solid fa-power-off"></i> 退出</button>
         </div>
       </aside>
       <main className="main">
         <header className="masthead">
           <div>
-            <h1>{titles[location.pathname] || "MindEase Clinic Console"}</h1>
+            <h1><i className={icons[location.pathname] || "fa-solid fa-meteor"} style={{ color: 'var(--teal)', marginRight: '12px' }}></i> {titles[location.pathname] || "MindEase Clinic Console"}</h1>
             <p>集中管理情绪记录、心理测评、咨询预约与个人资料。</p>
           </div>
-          <button className="ghost" onClick={() => navigate("/profile")}>个人资料</button>
+          <button className="ghost" onClick={() => navigate("/profile")}><i className="fa-solid fa-user-astronaut"></i> 个人资料</button>
         </header>
         <Outlet />
       </main>

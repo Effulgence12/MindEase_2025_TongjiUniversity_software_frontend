@@ -29,11 +29,11 @@ export function HomePage() {
     <div className="command-center">
       <section className="ops-hero">
         <div>
-          <span className="eyebrow">今日服务队列</span>
+          <span className="eyebrow"><i className="fa-solid fa-satellite-dish" style={{ marginRight: '8px' }}></i> 今日服务队列</span>
           <h2>把情绪记录、测评、咨询预约汇总成清晰下一步</h2>
           <p>面向连续使用的心理健康工作台，优先呈现状态、风险和可执行操作。</p>
         </div>
-        <a className="primary hero-cta" href="/mood-diary">新增记录</a>
+        <a className="primary hero-cta" href="/mood-diary"><i className="fa-solid fa-plus" style={{ marginRight: '8px' }}></i> 新增记录</a>
       </section>
 
       <section className="metric-strip">
@@ -50,7 +50,7 @@ export function HomePage() {
         <article className="card trend-card">
           <div className="between">
             <div>
-              <span className="eyebrow">情绪趋势</span>
+              <span className="eyebrow"><i className="fa-solid fa-chart-area" style={{ marginRight: '8px' }}></i> 情绪趋势</span>
               <h2>7 天观察</h2>
             </div>
             <span className="tag">avg {Number(trend.avgScore || 0).toFixed(1)}</span>
@@ -66,12 +66,12 @@ export function HomePage() {
         </article>
 
         <article className="card workflow-card">
-          <span className="eyebrow">工作流入口</span>
+          <span className="eyebrow"><i className="fa-solid fa-code-branch" style={{ marginRight: '8px' }}></i> 工作流入口</span>
           <h2>快速处置</h2>
           <div className="workflow-list">
-            <a className="workflow-row active" href="/mood-diary"><span>01</span><strong>记录情绪</strong><small>补充触发事件</small></a>
-            <a className="workflow-row" href="/ai-chat"><span>02</span><strong>AI 咨询</strong><small>即时陪伴与拆解</small></a>
-            <a className="workflow-row" href="/assessment"><span>03</span><strong>心理测评</strong><small>复测 GAD-7 / PHQ-9</small></a>
+            <a className="workflow-row active" href="/mood-diary"><span><i className="fa-solid fa-pen-nib"></i></span><strong>记录情绪</strong><small>补充触发事件</small></a>
+            <a className="workflow-row" href="/ai-chat"><span><i className="fa-solid fa-robot"></i></span><strong>AI 咨询</strong><small>即时陪伴与拆解</small></a>
+            <a className="workflow-row" href="/assessment"><span><i className="fa-solid fa-brain"></i></span><strong>心理测评</strong><small>复测 GAD-7 / PHQ-9</small></a>
           </div>
         </article>
       </section>
@@ -80,7 +80,7 @@ export function HomePage() {
         <article className="table-card">
           <div className="between">
             <div>
-              <span className="eyebrow">通知队列</span>
+              <span className="eyebrow"><i className="fa-solid fa-bell" style={{ marginRight: '8px' }}></i> 通知队列</span>
               <h2>近期事项</h2>
             </div>
             <span className="tag">{queue.length} items</span>
@@ -91,7 +91,7 @@ export function HomePage() {
         </article>
 
         <article className="table-card">
-          <span className="eyebrow">风险观察</span>
+          <span className="eyebrow"><i className="fa-solid fa-shield-halved" style={{ marginRight: '8px' }}></i> 风险观察</span>
           <h2>处置建议</h2>
           <div className="risk-matrix">
             <div><span>情绪波动</span><b>中低</b></div>
